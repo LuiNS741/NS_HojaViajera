@@ -1,0 +1,1013 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActiveMenu"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --ns-bg: #eef3f9;
+        --ns-card: #ffffff;
+        --ns-dark: #0f172a;
+        --ns-muted: #64748b;
+        --ns-border: #e2e8f0;
+        --ns-blue: #2563eb;
+        --ns-indigo: #4f46e5;
+        --ns-cyan: #0891b2;
+        --ns-green: #16a34a;
+        --ns-red: #dc2626;
+        --ns-orange: #f97316;
+        --ns-yellow: #f59e0b;
+    }
+
+    body {
+        background: var(--ns-bg) !important;
+    }
+
+    .dash-shell {
+        max-width: 1520px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .dash-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 34px;
+        padding: 34px;
+        color: white;
+        background: radial-gradient(circle at 85% 5%, rgba(34, 211, 238, .48), transparent 26%), radial-gradient(circle at 10% 15%, rgba(99, 102, 241, .48), transparent 32%), linear-gradient(135deg, #020617 0%, #0f172a 42%, #1e1b4b 100%);
+        box-shadow: 0 24px 70px rgba(2, 6, 23, .34);
+    }
+
+        .dash-hero::before {
+            content: "";
+            position: absolute;
+            right: -90px;
+            bottom: -120px;
+            width: 320px;
+            height: 320px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .dash-hero::after {
+            content: "";
+            position: absolute;
+            left: 55%;
+            top: -120px;
+            width: 220px;
+            height: 220px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+        }
+
+    .dash-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .18);
+        color: #dbeafe;
+        font-size: .76rem;
+        text-transform: uppercase;
+        font-weight: 900;
+        letter-spacing: .08em;
+    }
+
+    .hero-title {
+        font-weight: 950;
+        letter-spacing: -1.6px;
+        line-height: 1.03;
+    }
+
+    .btn-refresh {
+        border: 0;
+        border-radius: 18px;
+        background: white;
+        color: #0f172a;
+        padding: 13px 18px;
+        font-weight: 900;
+        box-shadow: 0 20px 40px rgba(255, 255, 255, .14);
+        transition: all .18s ease;
+    }
+
+        .btn-refresh:hover {
+            color: #1d4ed8;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+    .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        padding: 24px;
+        background: var(--ns-card);
+        border: 1px solid var(--ns-border);
+        box-shadow: 0 18px 48px rgba(15, 23, 42, .08);
+        min-height: 156px;
+    }
+
+        .kpi-card::after {
+            content: "";
+            position: absolute;
+            right: -42px;
+            top: -42px;
+            width: 128px;
+            height: 128px;
+            border-radius: 999px;
+            background: var(--soft, #dbeafe);
+        }
+
+    .kpi-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: var(--main, #2563eb);
+        font-size: 1.35rem;
+        box-shadow: 0 16px 32px rgba(37, 99, 235, .26);
+    }
+
+    .kpi-value {
+        font-size: 2.35rem;
+        font-weight: 950;
+        letter-spacing: -1px;
+        color: var(--ns-dark);
+        line-height: 1;
+    }
+
+    .kpi-label {
+        color: var(--ns-muted);
+        font-size: .74rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+    }
+
+    .panel {
+        border-radius: 30px;
+        background: var(--ns-card);
+        border: 1px solid var(--ns-border);
+        box-shadow: 0 18px 48px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .panel-head {
+        padding: 21px 24px;
+        border-bottom: 1px solid var(--ns-border);
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .panel-title {
+        font-weight: 950;
+        color: var(--ns-dark);
+        margin: 0;
+    }
+
+    .panel-subtitle {
+        color: var(--ns-muted);
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: .74rem;
+        font-weight: 900;
+        background: #f1f5f9;
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .pill-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .pill-red {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .pill-yellow {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .pill-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .pill-indigo {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .brain-panel {
+        min-height: 100%;
+        border-radius: 30px;
+        color: white;
+        padding: 24px;
+        background: radial-gradient(circle at top right, rgba(236, 72, 153, .46), transparent 30%), radial-gradient(circle at bottom left, rgba(34, 211, 238, .24), transparent 34%), linear-gradient(135deg, #312e81 0%, #111827 100%);
+        box-shadow: 0 18px 48px rgba(49, 46, 129, .28);
+        overflow: hidden;
+    }
+
+    .brain-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, .13);
+        border: 1px solid rgba(255, 255, 255, .2);
+        font-size: 1.85rem;
+    }
+
+    .risk-meter {
+        height: 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .18);
+        overflow: hidden;
+    }
+
+        .risk-meter > div {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
+            transition: width .35s ease;
+        }
+
+    .brain-box {
+        border-radius: 22px;
+        background: rgba(255, 255, 255, .10);
+        border: 1px solid rgba(255, 255, 255, .14);
+        padding: 16px;
+    }
+
+    .area-grid-head,
+    .area-grid-row {
+        display: grid;
+        grid-template-columns: 1.35fr .75fr .75fr .75fr .6fr .85fr .75fr;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .area-grid-head {
+        padding: 14px 20px;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: .70rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .area-grid-row {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+        .area-grid-row:last-child {
+            border-bottom: 0;
+        }
+
+    .risk-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        overflow: hidden;
+        margin-top: 7px;
+    }
+
+        .risk-bar > div {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #22c55e, #f59e0b, #dc2626);
+        }
+
+    .bottle-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 22px;
+        padding: 15px;
+        margin-bottom: 12px;
+        background: #fff;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+    }
+
+    .bottle-rank {
+        width: 38px;
+        height: 38px;
+        border-radius: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: linear-gradient(135deg, #ef4444, #f97316);
+        font-weight: 950;
+    }
+
+    .order-card {
+        border-radius: 24px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        padding: 18px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, .05);
+        margin-bottom: 14px;
+    }
+
+    .order-id {
+        font-size: 1rem;
+        font-weight: 950;
+        color: #1d4ed8;
+    }
+
+    .progress-soft {
+        height: 9px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+        .progress-soft > div {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+        }
+
+    .task-card {
+        border-radius: 24px;
+        border: 1px solid #fecaca;
+        background: linear-gradient(135deg, #fff 0%, #fff7f7 100%);
+        padding: 18px;
+        box-shadow: 0 10px 28px rgba(220, 38, 38, .07);
+        margin-bottom: 14px;
+    }
+
+    .empty-state {
+        padding: 38px 16px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .loading-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: currentColor;
+        border-radius: 999px;
+        animation: pulseDot 1s infinite ease-in-out;
+    }
+
+    @@keyframes pulseDot {
+        0%, 100% {
+            opacity: .25;
+            transform: scale(.9);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+    }
+
+    @@media (max-width: 1200px) {
+        .area-grid-head,
+        .area-grid-row {
+            grid-template-columns: 1fr;
+        }
+
+        .area-grid-head {
+            display: none;
+        }
+
+        .area-grid-row {
+            gap: 8px;
+        }
+    }
+</style>
+
+<div class="dash-shell">
+    <div class="dash-hero mb-4">
+        <div class="dash-hero-content">
+            <div class="d-flex flex-column flex-xl-row justify-content-between gap-4 align-items-xl-end">
+                <div>
+                    <span class="hero-chip">
+                        <i class="bi bi-cpu-fill"></i>
+                        Centro de control operativo
+                    </span>
+
+                    <h1 class="hero-title display-6 mt-3 mb-2">
+                        Monitoreo inteligente de pedidos
+                    </h1>
+
+                    <p class="mb-0 text-white-50">
+                        Programado vs real, tareas vencidas, riesgo por área, cuellos de botella y neuronas operativas.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-refresh" onclick="cargarTodoDashboard()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>
+                        Actualizar tablero
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#16a34a;--soft:#dcfce7;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiEnTiempo">0</div>
+                        <div class="kpi-label mt-2">Proyectos en tiempo</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-check2-circle"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Órdenes sin atraso activo.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#dc2626;--soft:#fee2e2;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiAtrasados">0</div>
+                        <div class="kpi-label mt-2">Proyectos atrasados</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Pedidos que requieren acción.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#475569;--soft:#e2e8f0;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiCerrados">0</div>
+                        <div class="kpi-label mt-2">Proyectos cerrados</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-flag"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Órdenes terminadas.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#f59e0b;--soft:#fef3c7;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiTareasVencidas">0</div>
+                        <div class="kpi-label mt-2">Tareas vencidas</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-bell"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Alertas activas del flujo.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <div class="panel h-100">
+                <div class="panel-head d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="bi bi-graph-up-arrow text-primary me-2"></i>
+                            Programado vs real por área
+                        </h5>
+                        <div class="panel-subtitle">
+                            Promedios calculados con tareas abiertas y cerradas.
+                        </div>
+                    </div>
+
+                    <span class="pill pill-green" id="kpiCumplimiento">0% cumplimiento</span>
+                </div>
+
+                <div class="area-grid-head">
+                    <div>Área</div>
+                    <div>Programado</div>
+                    <div>Real</div>
+                    <div>Retraso</div>
+                    <div>Vencidas</div>
+                    <div>Cumplimiento</div>
+                    <div>Riesgo</div>
+                </div>
+
+                <div id="tablaMetricasArea">
+                    <div class="empty-state">
+                        <span class="loading-dot me-2"></span>
+                        Cargando métricas...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="brain-panel">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="brain-icon">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-black mb-1">Neurona operativa</h5>
+                        <div class="small text-white-50 fw-semibold">
+                            Lectura del riesgo actual del flujo.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small fw-bold mb-2">
+                        <span>Riesgo global</span>
+                        <span id="neuronaNivel">Calculando...</span>
+                    </div>
+                    <div class="risk-meter">
+                        <div id="neuronaBarra" style="width:4%;"></div>
+                    </div>
+                </div>
+
+                <div class="brain-box mb-3">
+                    <div class="small text-white-50 fw-bold text-uppercase mb-1">
+                        Diagnóstico
+                    </div>
+                    <div class="fw-semibold" id="neuronaDiagnostico">
+                        Esperando datos del tablero...
+                    </div>
+                </div>
+
+                <div class="brain-box">
+                    <div class="small text-white-50 fw-bold text-uppercase mb-1">
+                        Recomendación
+                    </div>
+                    <div class="fw-semibold" id="neuronaRecomendacion">
+                        Cargando recomendación...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-5">
+            <div class="panel h-100">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-fire text-danger me-2"></i>
+                        Cuellos de botella
+                    </h5>
+                    <div class="panel-subtitle">
+                        Tareas con mayor retraso acumulado o impacto operativo.
+                    </div>
+                </div>
+
+                <div class="p-3" id="listaCuellos">
+                    <div class="empty-state">
+                        Cargando cuellos de botella...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-7">
+            <div class="panel h-100">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-alarm-fill text-danger me-2"></i>
+                        Tareas vencidas notificables
+                    </h5>
+                    <div class="panel-subtitle">
+                        Estas tareas se seguirán notificando hasta cerrarse.
+                    </div>
+                </div>
+
+                <div class="p-3" id="tablaTareasVencidas">
+                    <div class="empty-state">
+                        Cargando tareas vencidas...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <div>
+                <h5 class="panel-title">
+                    <i class="bi bi-journal-check text-primary me-2"></i>
+                    Seguimiento de pedidos
+                </h5>
+                <div class="panel-subtitle">
+                    Estado global de cada orden y área activa.
+                </div>
+            </div>
+
+            <span class="pill pill-blue" id="ultimaActualizacion">Sin actualizar</span>
+        </div>
+
+        <div class="p-3" id="tablaDashboard">
+            <div class="empty-state">
+                <span class="loading-dot me-2"></span>
+                Cargando pedidos...
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const rutas = {
+            metricas: '/Metricas/Operativas',
+            seguimiento: '/OrdenesFabricacion/SeguimientoPedidos'
+        };
+
+        const fmtHoras = (h) => `${Number(h || 0).toFixed(1)} h`;
+
+        const fmtFecha = (f) => {
+            if (!f) return '--';
+
+            return new Date(f).toLocaleString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        };
+
+        const fmtFechaCorta = (f) => {
+            if (!f) return '--';
+
+            return new Date(f).toLocaleDateString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        };
+
+        function claseRiesgo(nivel) {
+            if (nivel === 'Crítico') return 'pill-red';
+            if (nivel === 'Alto') return 'pill-red';
+            if (nivel === 'Medio') return 'pill-yellow';
+            return 'pill-green';
+        }
+
+        function iconoRiesgo(nivel) {
+            if (nivel === 'Crítico') return 'bi-exclamation-octagon-fill';
+            if (nivel === 'Alto') return 'bi-exclamation-triangle-fill';
+            if (nivel === 'Medio') return 'bi-exclamation-circle-fill';
+            return 'bi-check-circle-fill';
+        }
+
+        function claseEstatus(estatus) {
+            if (estatus === 'Atrasado') return 'pill-red';
+            if (estatus === 'Cerrado') return 'pill-indigo';
+            return 'pill-green';
+        }
+
+        function iconoEstatus(estatus) {
+            if (estatus === 'Atrasado') return 'bi-exclamation-circle-fill';
+            if (estatus === 'Cerrado') return 'bi-flag-fill';
+            return 'bi-check-circle-fill';
+        }
+
+        async function cargarDashboard() {
+            try {
+                const res = await fetch(rutas.seguimiento, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                document.getElementById('kpiEnTiempo').innerText = data.metricas?.enTiempo ?? 0;
+                document.getElementById('kpiAtrasados').innerText = data.metricas?.atrasados ?? 0;
+                document.getElementById('kpiCerrados').innerText = data.metricas?.cerrados ?? 0;
+
+                renderPedidos(data.ordenes || []);
+
+                document.getElementById('ultimaActualizacion').innerHTML =
+                    `<i class="bi bi-clock-history"></i> ${fmtFecha(data.generado)}`;
+
+            } catch (error) {
+                document.getElementById('tablaDashboard').innerHTML = `
+                    <div class="empty-state text-danger">
+                        <i class="bi bi-wifi-off fs-1 d-block mb-2"></i>
+                        No se pudo cargar seguimiento de pedidos.
+                        <div class="small mt-2">${error.message}</div>
+                    </div>`;
+            }
+        }
+
+        async function cargarMetricasOperativas() {
+            try {
+                const res = await fetch(rutas.metricas, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+
+                document.getElementById('kpiTareasVencidas').innerText = data.kpis?.vencidas ?? 0;
+                document.getElementById('kpiCumplimiento').innerText = `${data.kpis?.cumplimientoEnTiempo ?? 0}% cumplimiento`;
+
+                renderAreas(data.porDepartamento || []);
+                renderCuellos(data.cuellosBotella || []);
+                renderTareasVencidas(data.tareasVencidas || []);
+                renderNeurona(data);
+
+            } catch (error) {
+                document.getElementById('tablaMetricasArea').innerHTML = `
+                    <div class="empty-state text-danger">
+                        <i class="bi bi-wifi-off fs-1 d-block mb-2"></i>
+                        No se pudieron cargar métricas.
+                        <div class="small mt-2">${error.message}</div>
+                    </div>`;
+            }
+        }
+
+        function renderAreas(areas) {
+            const cont = document.getElementById('tablaMetricasArea');
+
+            if (!areas.length) {
+                cont.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox fs-1 opacity-50 d-block mb-2"></i>
+                        No hay datos por área.
+                    </div>`;
+                return;
+            }
+
+            cont.innerHTML = areas.map(a => {
+                const riesgo = Number(a.riesgo || 0);
+                const vencidasClass = Number(a.vencidas || 0) > 0 ? 'pill-red' : 'pill-green';
+                const retrasoClass = Number(a.retrasoPromedioHoras || 0) > 0 ? 'text-danger fw-black' : 'text-success fw-black';
+
+                return `
+                    <div class="area-grid-row">
+                        <div>
+                            <div class="fw-black text-dark">${a.departamento}</div>
+                            <div class="small text-muted">
+                                ${a.tareas} tareas · ${a.pendientes} pendientes · ${a.completadas} completadas
+                            </div>
+                        </div>
+
+                        <div class="fw-semibold">${fmtHoras(a.programadoPromedioHoras)}</div>
+                        <div class="fw-semibold">${fmtHoras(a.realPromedioHoras)}</div>
+                        <div class="${retrasoClass}">${fmtHoras(a.retrasoPromedioHoras)}</div>
+
+                        <div>
+                            <span class="pill ${vencidasClass}">
+                                <i class="bi ${Number(a.vencidas || 0) > 0 ? 'bi-alarm-fill' : 'bi-check-circle-fill'}"></i>
+                                ${a.vencidas}
+                            </span>
+                        </div>
+
+                        <div>
+                            <span class="pill pill-blue">${a.cumplimientoEnTiempo}%</span>
+                        </div>
+
+                        <div>
+                            <span class="pill ${claseRiesgo(a.nivelRiesgo)}">
+                                <i class="bi ${iconoRiesgo(a.nivelRiesgo)}"></i>
+                                ${a.nivelRiesgo}
+                            </span>
+                            <div class="risk-bar">
+                                <div style="width:${Math.max(4, Math.min(100, riesgo))}%"></div>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderCuellos(cuellos) {
+            const cont = document.getElementById('listaCuellos');
+
+            if (!cuellos.length) {
+                cont.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-shield-check fs-1 text-success d-block mb-2"></i>
+                        No hay cuellos de botella detectados.
+                    </div>`;
+                return;
+            }
+
+            cont.innerHTML = cuellos.slice(0, 6).map((c, index) => `
+                <div class="bottle-card">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="bottle-rank">${index + 1}</div>
+
+                        <div class="flex-grow-1">
+                            <div class="fw-black text-dark">${c.tarea}</div>
+
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-building me-1"></i>${c.departamento}
+                                · ${c.cantidad} tarea(s)
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                <span class="pill pill-blue">
+                                    Programado ${fmtHoras(c.programadoPromedioHoras)}
+                                </span>
+
+                                <span class="pill pill-yellow">
+                                    Real ${fmtHoras(c.realPromedioHoras)}
+                                </span>
+
+                                <span class="pill pill-red">
+                                    Impacto ${fmtHoras(c.impacto)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTareasVencidas(tareas) {
+            const cont = document.getElementById('tablaTareasVencidas');
+
+            if (!tareas.length) {
+                cont.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-shield-check fs-1 text-success d-block mb-2"></i>
+                        No hay tareas vencidas.
+                    </div>`;
+                return;
+            }
+
+            cont.innerHTML = tareas.map(t => `
+                <div class="task-card">
+                    <div class="row align-items-center g-3">
+                        <div class="col-lg-3">
+                            <div class="fw-black text-primary">${t.orden}</div>
+                            <div class="small text-muted">${t.cliente || 'Sin cliente'}</div>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <div class="fw-black text-dark">${t.tarea}</div>
+                            <div class="small text-muted">${t.proyecto || 'Sin proyecto'}</div>
+                        </div>
+
+                        <div class="col-lg-2">
+                            <span class="pill pill-blue">
+                                <i class="bi bi-building"></i>
+                                ${t.departamento}
+                            </span>
+                        </div>
+
+                        <div class="col-lg-2">
+                            <div class="small text-muted fw-bold text-uppercase">Responsable</div>
+                            <div class="fw-semibold">${t.usuario}</div>
+                        </div>
+
+                        <div class="col-lg-1">
+                            <div class="small text-muted fw-bold text-uppercase">Venció</div>
+                            <div class="fw-semibold small">${fmtFecha(t.vencio)}</div>
+                        </div>
+
+                        <div class="col-lg-1 text-lg-end">
+                            <span class="pill ${claseRiesgo(t.nivelRiesgo)}">
+                                <i class="bi ${iconoRiesgo(t.nivelRiesgo)}"></i>
+                                ${fmtHoras(t.retrasoHoras)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPedidos(ordenes) {
+            const cont = document.getElementById('tablaDashboard');
+
+            if (!ordenes.length) {
+                cont.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-inbox fs-1 opacity-50 d-block mb-2"></i>
+                        Sin pedidos registrados.
+                    </div>`;
+                return;
+            }
+
+            cont.innerHTML = ordenes.map(o => {
+                const avance = Number(o.avance || 0);
+
+                return `
+                    <div class="order-card">
+                        <div class="row align-items-center g-3">
+                            <div class="col-xl-2 col-lg-3">
+                                <div class="order-id">OF ${o.id}</div>
+                                <div class="small text-muted">
+                                    <i class="bi bi-building me-1"></i>${o.cliente}
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-lg-4">
+                                <div class="fw-black text-dark text-truncate" title="${o.proyecto}">
+                                    ${o.proyecto}
+                                </div>
+                                <div class="small text-muted">
+                                    ${o.tipoProceso || 'Sin tipo'} · Origen ${o.departamentoOrigen || 'N/A'}
+                                </div>
+                            </div>
+
+                            <div class="col-xl-2 col-lg-3">
+                                <div class="small text-muted fw-bold text-uppercase">Fechas</div>
+                                <div class="small">
+                                    Registro: <b>${fmtFechaCorta(o.fechaInicio)}</b>
+                                </div>
+                                <div class="small">
+                                    Compromiso: <b>${fmtFechaCorta(o.fechaCompromiso)}</b>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-2 col-lg-3">
+                                <div class="small text-muted fw-bold text-uppercase">Actividad</div>
+                                <div class="fw-semibold">${o.tareaActiva}</div>
+                                <div class="small text-muted">${o.departamentoActivo}</div>
+                            </div>
+
+                            <div class="col-xl-1 col-lg-3">
+                                <span class="pill ${claseEstatus(o.estatus)}">
+                                    <i class="bi ${iconoEstatus(o.estatus)}"></i>
+                                    ${o.estatus}
+                                </span>
+                            </div>
+
+                            <div class="col-xl-2 col-lg-12">
+                                <div class="d-flex justify-content-between small fw-bold mb-1">
+                                    <span>Avance</span>
+                                    <span>${avance}%</span>
+                                </div>
+                                <div class="progress-soft mb-2">
+                                    <div style="width:${Math.max(2, Math.min(100, avance))}%"></div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                                    <span class="pill ${claseRiesgo(o.nivelRiesgo)}">
+                                        <i class="bi ${iconoRiesgo(o.nivelRiesgo)}"></i>
+                                        ${o.nivelRiesgo}
+                                    </span>
+
+                                    <span class="small text-muted">
+                                        ${o.tareasCompletadas}/${o.tareasTotales} tareas
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderNeurona(data) {
+            const riesgo = Number(data.neurona?.riesgo ?? data.kpis?.riesgoGlobal ?? 0);
+            const nivel = data.neurona?.nivel ?? data.kpis?.nivelRiesgoGlobal ?? 'Bajo';
+
+            document.getElementById('neuronaNivel').innerText = `${nivel} · ${riesgo.toFixed(1)}%`;
+            document.getElementById('neuronaBarra').style.width = `${Math.max(4, Math.min(100, riesgo))}%`;
+            document.getElementById('neuronaDiagnostico').innerText =
+                data.neurona?.diagnostico || 'Sin diagnóstico disponible.';
+            document.getElementById('neuronaRecomendacion').innerText =
+                data.neurona?.recomendacion || 'Sin recomendación disponible.';
+        }
+
+        function cargarTodoDashboard() {
+            cargarDashboard();
+            cargarMetricasOperativas();
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarTodoDashboard);
+    </script>
+}

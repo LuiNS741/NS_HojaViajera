@@ -1,0 +1,121 @@
+﻿@model IEnumerable<NS_ERP.Models.Proyecto>
+
+@{
+    ViewData["Title"] = "Proyectos";
+    ViewData["ActiveMenu"] = "Proyectos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Recuperamos los clientes del ViewBag de forma segura
+    var clientes = ViewBag.Clientes as IEnumerable<NS_ERP.Models.Cliente> ?? new List<NS_ERP.Models.Cliente>();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+        <h3 class="fw-bolder m-0" style="color: var(--ns-primary); letter-spacing: -0.5px;">
+            <i class="bi bi-folder-fill me-2 text-warning"></i>Gestión de Proyectos
+        </h3>
+        <p class="text-muted m-0 small mt-1">Administra los proyectos y vincúlalos a tus clientes</p>
+    </div>
+    <a asp-action="Create" class="btn text-white fw-bold shadow-sm px-4 py-2 rounded-3" style="background: var(--ns-accent);">
+        <i class="bi bi-plus-lg me-2"></i>Nuevo Proyecto
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 border-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4 text-muted small text-uppercase fw-bold border-bottom-0 py-3" style="width: 15%;">Código</th>
+                    <th class="text-muted small text-uppercase fw-bold border-bottom-0 py-3">Nombre del Proyecto</th>
+                    <th class="text-muted small text-uppercase fw-bold border-bottom-0 py-3">Cliente Asignado</th>
+                    <th class="text-center text-muted small text-uppercase fw-bold border-bottom-0 py-3" style="width: 15%;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="border-top-0">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        // Buscamos el nombre del cliente basado en el ClienteId
+                        var nombreCliente = clientes.FirstOrDefault(c => c.Id == item.ClienteId)?.Nombre ?? "Sin Asignar";
+
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <span class="badge bg-light text-secondary border px-2 py-1 rounded-2 fw-semibold">PRJ-@item.Id.ToString("D3")</span>
+                            </td>
+                            <td class="fw-semibold py-3 text-dark fs-6">
+                                @item.Nombre
+                            </td>
+                            <td class="py-3">
+                                <div class="d-flex align-items-center text-muted">
+                                    <i class="bi bi-person-badge text-primary me-2"></i>
+                                    <span class="fw-medium">@nombreCliente</span>
+                                </div>
+                            </td>
+                            <td class="text-center py-3">
+                                <div class="btn-group shadow-sm rounded-3">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-light border-0 text-primary bg-white" title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light border-0 text-info bg-white" title="Ver Detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-light border-0 text-danger bg-white" title="Eliminar" onclick="abrirModalEliminar('@item.Id', '@item.Nombre')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <div class="text-muted mb-2"><i class="bi bi-folder-x opacity-50" style="font-size: 2.5rem;"></i></div>
+                            <h6 class="fw-bold text-dark">No hay proyectos</h6>
+                            <p class="small text-muted mb-0">Comienza registrando un nuevo proyecto en el sistema.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center px-4 pb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-exclamation-triangle fs-2"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">¿Eliminar Proyecto?</h5>
+                <p class="text-muted mb-4">Estás a punto de eliminar permanentemente el proyecto <strong id="nombreProyEliminar" class="text-dark"></strong>.</p>
+
+                <form id="formEliminar" method="post" asp-action="Delete">
+                    <input type="hidden" name="id" id="idProyEliminar" value="" />
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light fw-bold px-4 rounded-3 border" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4 rounded-3 shadow-sm">Sí, Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function abrirModalEliminar(id, nombre) {
+            document.getElementById('idProyEliminar').value = id;
+            document.getElementById('nombreProyEliminar').innerText = nombre;
+            var myModal = new bootstrap.Modal(document.getElementById('modalEliminar'));
+            myModal.show();
+        }
+    </script>
+}

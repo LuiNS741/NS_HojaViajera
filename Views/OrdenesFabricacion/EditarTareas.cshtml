@@ -1,0 +1,1486 @@
+@model NS_ERP.Models.OrdenFabricacion
+
+@{
+    ViewData["Title"] = "Editar Tareas";
+    ViewData["ActiveMenu"] = "HojaViajera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .et-shell {
+        max-width: 1520px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .et-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        padding: 30px;
+        color: white;
+        background: radial-gradient(circle at 8% 15%, rgba(79,70,229,.32), transparent 28%), radial-gradient(circle at 92% 6%, rgba(34,211,238,.24), transparent 30%), linear-gradient(135deg, #0f172a 0%, #172554 52%, #111827 100%);
+        box-shadow: 0 22px 56px rgba(15,23,42,.24);
+    }
+
+        .et-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+            background-size: 36px 36px;
+            opacity: .42;
+            animation: etGrid 22s linear infinite;
+        }
+
+    @@keyframes etGrid {
+        from {
+            transform: translate3d(0,0,0);
+        }
+
+        to {
+            transform: translate3d(36px,36px,0);
+        }
+    }
+
+    .et-hero-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .et-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 13px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #dbeafe;
+        font-size: .72rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .08em;
+    }
+
+    .et-title {
+        font-weight: 950;
+        letter-spacing: -1.3px;
+        margin: 12px 0 4px;
+    }
+
+    .et-subtitle {
+        color: rgba(255,255,255,.74);
+        font-weight: 750;
+    }
+
+    .et-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .et-btn-white,
+    .et-btn-dark,
+    .et-btn-soft,
+    .et-btn-blue,
+    .et-btn-green,
+    .et-btn-red {
+        border: 0;
+        border-radius: 16px;
+        padding: 12px 16px;
+        font-weight: 950;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+    }
+
+    .et-btn-white {
+        background: white;
+        color: #0f172a;
+    }
+
+    .et-btn-dark {
+        background: #0f172a;
+        color: white;
+        box-shadow: 0 16px 34px rgba(15,23,42,.2);
+    }
+
+    .et-btn-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .et-btn-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .et-btn-red {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .et-btn-soft {
+        background: #f1f5f9;
+        color: #334155;
+    }
+
+    .et-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 28px;
+        box-shadow: 0 16px 42px rgba(15,23,42,.07);
+        overflow: hidden;
+    }
+
+    .et-panel-head {
+        padding: 18px 22px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .et-panel-title {
+        margin: 0;
+        color: #0f172a;
+        font-weight: 950;
+        letter-spacing: -.03em;
+    }
+
+    .et-panel-body {
+        padding: 20px;
+    }
+
+    .et-kpis {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .et-kpi {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 18px;
+        box-shadow: 0 12px 30px rgba(15,23,42,.05);
+    }
+
+    .et-kpi-value {
+        color: #0f172a;
+        font-size: 1.55rem;
+        font-weight: 950;
+        line-height: 1;
+    }
+
+    .et-kpi-label {
+        margin-top: 8px;
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+    }
+
+    .et-toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .et-input,
+    .et-select {
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 14px;
+        padding: 10px 12px;
+        min-height: 44px;
+        font-weight: 850;
+        color: #334155;
+        box-shadow: none;
+    }
+
+    .et-input {
+        min-width: 300px;
+    }
+
+    .et-task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .et-task {
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        background: white;
+        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(15,23,42,.045);
+    }
+
+        .et-task.completed {
+            background: #f8fafc;
+            opacity: .72;
+        }
+
+    .et-task-head {
+        padding: 14px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .et-task-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #0f172a;
+        font-weight: 950;
+    }
+
+    .et-step {
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+        background: #eef2ff;
+        color: #3730a3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 950;
+    }
+
+    .et-badge {
+        border-radius: 999px;
+        padding: 6px 9px;
+        font-size: .68rem;
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+    .et-badge-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .et-badge-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .et-badge-gray {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .et-badge-red {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .et-badge-yellow {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .et-task-body {
+        padding: 16px;
+    }
+
+    .et-grid {
+        display: grid;
+        grid-template-columns: 1.35fr .9fr .9fr .55fr .75fr;
+        gap: 12px;
+    }
+
+    .et-field label {
+        display: block;
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 7px;
+    }
+
+    .et-field input,
+    .et-field select {
+        width: 100%;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 10px 12px;
+        min-height: 44px;
+        font-weight: 850;
+        color: #0f172a;
+        outline: none;
+    }
+
+        .et-field input:focus,
+        .et-field select:focus {
+            background: white;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 5px rgba(99,102,241,.12);
+        }
+
+    .et-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 10px 12px;
+        min-height: 44px;
+        font-weight: 900;
+        color: #334155;
+    }
+
+        .et-check input {
+            width: auto;
+            min-height: auto;
+        }
+
+    .et-danger-note {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: #fee2e2;
+        color: #991b1b;
+        font-weight: 850;
+        margin-top: 12px;
+    }
+
+    .et-empty {
+        padding: 34px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 22px;
+        text-align: center;
+        background: #f8fafc;
+        color: #64748b;
+        font-weight: 850;
+    }
+
+    .et-loading {
+        min-height: 260px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #64748b;
+        font-weight: 900;
+    }
+
+    @@media (max-width: 1300px) {
+        .et-kpis {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .et-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 760px) {
+        .et-hero,
+        .et-panel-body {
+            padding: 20px;
+        }
+
+        .et-kpis,
+        .et-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .et-input {
+            min-width: 100%;
+        }
+    }
+
+    .ns-toast-stack {
+        position: fixed;
+        top: 92px;
+        right: 24px;
+        z-index: 2100;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: min(390px, calc(100vw - 32px));
+    }
+
+    .ns-toast {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 15px 16px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.94);
+        border: 1px solid rgba(226,232,240,.95);
+        box-shadow: 0 22px 50px rgba(15,23,42,.16);
+        backdrop-filter: blur(16px);
+        animation: nsToastIn .24s ease-out both;
+    }
+
+        .ns-toast.removing {
+            animation: nsToastOut .18s ease-in both;
+        }
+
+    .ns-toast-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        font-size: 1.1rem;
+    }
+
+    .ns-toast-title {
+        color: #0f172a;
+        font-weight: 950;
+        line-height: 1.1;
+    }
+
+    .ns-toast-message {
+        color: #475569;
+        font-size: .88rem;
+        font-weight: 750;
+        margin-top: 3px;
+        line-height: 1.3;
+    }
+
+    .ns-toast.success .ns-toast-icon {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .ns-toast.error .ns-toast-icon {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .ns-toast.warning .ns-toast-icon {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .ns-toast.info .ns-toast-icon {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .ns-dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 2090;
+        background: rgba(15,23,42,.46);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+    }
+
+        .ns-dialog-backdrop.show {
+            display: flex;
+            animation: nsFadeIn .16s ease-out both;
+        }
+
+    .ns-dialog {
+        width: min(520px, 100%);
+        border-radius: 30px;
+        background: radial-gradient(circle at top right, rgba(79,70,229,.12), transparent 35%), #ffffff;
+        border: 1px solid rgba(226,232,240,.95);
+        box-shadow: 0 34px 90px rgba(15,23,42,.30);
+        overflow: hidden;
+        animation: nsDialogIn .20s ease-out both;
+    }
+
+    .ns-dialog-head {
+        padding: 24px 24px 10px;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+    }
+
+    .ns-dialog-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex: 0 0 auto;
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .ns-dialog.success .ns-dialog-icon {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .ns-dialog.error .ns-dialog-icon {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .ns-dialog.warning .ns-dialog-icon {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .ns-dialog-title {
+        color: #0f172a;
+        font-weight: 950;
+        font-size: 1.25rem;
+        line-height: 1.15;
+        margin: 4px 0 4px;
+    }
+
+    .ns-dialog-message {
+        color: #475569;
+        font-weight: 750;
+        line-height: 1.45;
+        white-space: pre-line;
+    }
+
+    .ns-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 20px 24px 24px;
+        flex-wrap: wrap;
+    }
+
+    .ns-dialog-btn {
+        border: 0;
+        border-radius: 16px;
+        min-height: 48px;
+        padding: 11px 18px;
+        font-weight: 950;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ns-dialog-cancel {
+        background: #f1f5f9;
+        color: #334155;
+    }
+
+    .ns-dialog-confirm {
+        background: #0f172a;
+        color: white;
+        box-shadow: 0 14px 30px rgba(15,23,42,.20);
+    }
+
+        .ns-dialog-confirm.success {
+            background: #059669;
+        }
+
+        .ns-dialog-confirm.warning {
+            background: #d97706;
+        }
+
+        .ns-dialog-confirm.error {
+            background: #dc2626;
+        }
+
+    @@keyframes nsToastIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px) translateX(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) translateX(0);
+        }
+    }
+
+    @@keyframes nsToastOut {
+        from {
+            opacity: 1;
+            transform: translateY(0) translateX(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(-8px) translateX(18px);
+        }
+    }
+
+    @@keyframes nsDialogIn {
+        from {
+            opacity: 0;
+            transform: translateY(14px) scale(.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @@keyframes nsFadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+</style>
+
+<div class="et-shell">
+
+    @if (TempData["Warning"] != null)
+    {
+        <div class="alert alert-warning border-0 rounded-4 fw-bold mb-4 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Warning"]
+        </div>
+    }
+
+    <section class="et-hero mb-4">
+        <div class="et-hero-inner">
+            <div>
+                <span class="et-chip">
+                    <i class="bi bi-sliders"></i>
+                    Editor de tareas
+                </span>
+
+                <h1 class="et-title display-6">@Model.Id</h1>
+
+                <div class="et-subtitle">
+                    Modifica responsables, áreas, duración, evidencia y pasos sin tocar tareas completadas.
+                </div>
+            </div>
+
+            <div class="et-actions">
+                <button type="button" class="et-btn-white" onclick="cargarEditor()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Actualizar
+                </button>
+
+                <button type="button" class="et-btn-white" onclick="recalcularTimeline()">
+                    <i class="bi bi-diagram-3"></i>
+                    Recalcular timeline
+                </button>
+
+                <button type="button" class="et-btn-white" onclick="autoAsignarResponsables()">
+                    <i class="bi bi-stars"></i>
+                    Sugerir responsables
+                </button>
+
+                <a href="/HojaViajera/@Model.Id" class="et-btn-white">
+                    <i class="bi bi-diagram-3"></i>
+                    Hoja Viajera
+                </a>
+
+                <a href="/OrdenesFabricacion/Details/@Model.Id" class="et-btn-white">
+                    <i class="bi bi-cpu"></i>
+                    Monitor
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="et-kpis mb-4">
+        <div class="et-kpi">
+            <div class="et-kpi-value" id="kTotal">-</div>
+            <div class="et-kpi-label">Tareas</div>
+        </div>
+
+        <div class="et-kpi">
+            <div class="et-kpi-value" id="kActivas">-</div>
+            <div class="et-kpi-label">Activas</div>
+        </div>
+
+        <div class="et-kpi">
+            <div class="et-kpi-value" id="kBloqueadas">-</div>
+            <div class="et-kpi-label">Bloqueadas</div>
+        </div>
+
+        <div class="et-kpi">
+            <div class="et-kpi-value" id="kCompletadas">-</div>
+            <div class="et-kpi-label">Completadas protegidas</div>
+        </div>
+
+        <div class="et-kpi">
+            <div class="et-kpi-value" id="kNuevas">0</div>
+            <div class="et-kpi-label">Nuevas</div>
+        </div>
+    </section>
+
+    <section class="et-panel">
+        <div class="et-panel-head">
+            <div>
+                <h5 class="et-panel-title">Flujo de tareas</h5>
+                <div class="small text-muted fw-bold">
+                    Las tareas terminadas quedan protegidas. Puedes pedir una sugerencia de responsables según área, tipo de trabajo y carga actual.
+                </div>
+            </div>
+
+            <div class="et-toolbar">
+                <input type="search" class="et-input" id="txtBuscar" name="busqueda_editor_tareas_no_autofill" placeholder="Buscar tarea, área o responsable..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" />
+
+                <select class="et-select" id="selFiltro" onchange="renderTareas()">
+                    <option value="todas" selected>Todas</option>
+                    <option value="activas">Activas</option>
+                    <option value="bloqueadas">Bloqueadas</option>
+                    <option value="completadas">Completadas</option>
+                    <option value="editables">Editables</option>
+                </select>
+
+                <button type="button" class="et-btn-blue" onclick="agregarPaso()">
+                    <i class="bi bi-plus-circle"></i>
+                    Agregar paso
+                </button>
+
+                <button type="button" class="et-btn-dark" onclick="guardarCambios()">
+                    <i class="bi bi-save"></i>
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+
+        <div class="et-panel-body">
+            <div id="listaTareas" class="et-loading">
+                <span class="spinner-border spinner-border-sm"></span>
+                Cargando tareas...
+            </div>
+        </div>
+    </section>
+</div>
+
+
+<div id="nsToastStack" class="ns-toast-stack"></div>
+
+<div id="nsDialogBackdrop" class="ns-dialog-backdrop" aria-hidden="true">
+    <div id="nsDialog" class="ns-dialog info" role="dialog" aria-modal="true">
+        <div class="ns-dialog-head">
+            <div id="nsDialogIcon" class="ns-dialog-icon">
+                <i class="bi bi-info-circle-fill"></i>
+            </div>
+
+            <div>
+                <div id="nsDialogTitle" class="ns-dialog-title">Aviso</div>
+                <div id="nsDialogMessage" class="ns-dialog-message">Mensaje</div>
+            </div>
+        </div>
+
+        <div class="ns-dialog-actions">
+            <button type="button" id="nsDialogCancel" class="ns-dialog-btn ns-dialog-cancel">
+                Cancelar
+            </button>
+
+            <button type="button" id="nsDialogConfirm" class="ns-dialog-btn ns-dialog-confirm">
+                Aceptar
+            </button>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+            const ORDEN_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Id));
+            const CLIENTE_ID = @Model.ClienteId;
+            const PROYECTO_ID = @Model.ProyectoId;
+            const TIPO_PROCESO = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TipoProceso ?? ""));
+            const DEPTO_ORIGEN = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DepartamentoOrigen ?? ""));
+
+            let tareas = [];
+            let usuarios = [];
+            let departamentos = [];
+
+
+            function limpiarFiltrosInicialesEditor() {
+                const txtBuscar = document.getElementById('txtBuscar');
+                const selFiltro = document.getElementById('selFiltro');
+
+                if (txtBuscar) txtBuscar.value = '';
+                if (selFiltro) selFiltro.value = 'todas';
+            }
+
+
+            function limpiarAutofillBusqueda(input) {
+                if (!input) return '';
+
+                const value = String(input.value || '').trim();
+
+                // Chrome estaba rellenando los buscadores con correos guardados.
+                // Si aparece un correo aquí, no debe filtrar ni ocultar tareas.
+                if (value.includes('@@')) {
+                    input.value = '';
+                    return '';
+                }
+
+                return value;
+            }
+
+            function valorBusquedaNormalizada(id) {
+                const input = document.getElementById(id);
+                return normalizar(limpiarAutofillBusqueda(input));
+            }
+
+            function protegerBuscadoresContraAutofill(ids) {
+                ids.forEach(id => {
+                    const input = document.getElementById(id);
+
+                    if (!input) return;
+
+                    input.setAttribute('autocomplete', 'new-password');
+                    input.setAttribute('autocorrect', 'off');
+                    input.setAttribute('autocapitalize', 'off');
+                    input.setAttribute('spellcheck', 'false');
+                    input.setAttribute('data-lpignore', 'true');
+                    input.setAttribute('data-form-type', 'other');
+
+                    const limpiarYRender = () => {
+                        limpiarAutofillBusqueda(input);
+
+                        if (id === 'txtBuscar' && typeof renderTareas === 'function') renderTareas();
+                        if (id === 'buscarActivas' && typeof renderActivas === 'function') renderActivas();
+                        if (id === 'buscarTodas' && typeof renderTodas === 'function') renderTodas();
+                    };
+
+                    input.addEventListener('focus', limpiarYRender);
+                    input.addEventListener('change', limpiarYRender);
+                    input.addEventListener('input', limpiarYRender);
+                });
+
+                setTimeout(() => ids.forEach(id => limpiarAutofillBusqueda(document.getElementById(id))), 100);
+                setTimeout(() => ids.forEach(id => limpiarAutofillBusqueda(document.getElementById(id))), 600);
+                setTimeout(() => ids.forEach(id => limpiarAutofillBusqueda(document.getElementById(id))), 1500);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                limpiarFiltrosInicialesEditor();
+                protegerBuscadoresContraAutofill(['txtBuscar']);
+                cargarEditor();
+            });
+
+            async function cargarEditor() {
+                try {
+                    document.getElementById('listaTareas').innerHTML = `
+                        <div class="et-loading">
+                            <span class="spinner-border spinner-border-sm"></span>
+                            Cargando tareas...
+                        </div>
+                    `;
+
+                    const [tareasData, usuariosData, departamentosData] = await Promise.all([
+                        fetchJson(`/OrdenesFabricacion/${encodeURIComponent(ORDEN_ID)}/Tareas`),
+                        fetchJson('/OrdenesFabricacion/CatalogoUsuarios'),
+                        fetchJson('/OrdenesFabricacion/CatalogoDepartamentos')
+                    ]);
+
+                    tareas = (tareasData.tareas || []).map((t, index) => normalizarTareaEditor(t, index));
+                    usuarios = usuariosData.usuarios || [];
+                    departamentos = (departamentosData.departamentos || []).map(d => d.nombre).filter(Boolean);
+
+                    renderKpis();
+                    renderTareas();
+                } catch (error) {
+                    document.getElementById('listaTareas').innerHTML = `
+                        <div class="et-empty text-danger">
+                            <i class="bi bi-exclamation-triangle fs-2 d-block mb-2"></i>
+                            ${escapeHtml(error.message)}
+                        </div>
+                    `;
+                }
+            }
+
+            async function fetchJson(url, options = {}) {
+                const res = await fetch(url, {
+                    headers: {
+                        'Accept': 'application/json',
+                        ...(options.headers || {})
+                    },
+                    ...options
+                });
+
+                const text = await res.text();
+
+                let data = {};
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch {
+                    data = { mensaje: text };
+                }
+
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.detalle || data.error || data.mensaje || `HTTP ${res.status}`);
+                }
+
+                return data;
+            }
+
+            function normalizarTareaEditor(t, index) {
+                const estatus = normalizar(t.estatusNormalizado || t.estatus);
+
+                return {
+                    uid: `EX-${t.id}`,
+                    idEjecucion: t.id,
+                    plantillaId: t.plantillaId || `CUSTOM-${cryptoRandom()}`,
+                    nombreTarea: t.nombreTarea || '',
+                    departamento: t.departamento || '',
+                    usuarioAsignado: t.usuarioAsignado || '',
+                    duracionHoras: Number(t.duracionHoras || t.duracionProgramadaHoras || 1),
+                    dependeDe_ID: t.dependeDe || '',
+                    requiereEvidencia: Boolean(t.requiereEvidencia),
+                    fase: t.fase || 'Fase General',
+                    estatus: t.estatus || '',
+                    estatusNormalizado: t.estatusNormalizado || t.estatus || '',
+                    esCompletada: estatus === 'completada',
+                    esNueva: false,
+                    eliminado: false,
+                    orden: index + 1
+                };
+            }
+
+            function renderKpis() {
+                const visibles = tareas.filter(t => !t.eliminado);
+
+                document.getElementById('kTotal').innerText = numero(visibles.length);
+                document.getElementById('kActivas').innerText = numero(visibles.filter(esActiva).length);
+                document.getElementById('kBloqueadas').innerText = numero(visibles.filter(t => normalizar(t.estatusNormalizado) === 'bloqueada').length);
+                document.getElementById('kCompletadas').innerText = numero(visibles.filter(t => t.esCompletada).length);
+                document.getElementById('kNuevas').innerText = numero(visibles.filter(t => t.esNueva).length);
+            }
+
+            function renderTareas() {
+                renderKpis();
+
+                const cont = document.getElementById('listaTareas');
+                const buscar = valorBusquedaNormalizada('txtBuscar');
+                const filtro = document.getElementById('selFiltro').value || 'todas';
+
+                let lista = tareas.filter(t => !t.eliminado);
+
+                lista = lista.filter(t => {
+                    if (buscar) {
+                        const texto = normalizar(`${t.nombreTarea} ${t.departamento} ${t.usuarioAsignado} ${t.fase} ${t.estatusNormalizado}`);
+                        if (!texto.includes(buscar)) return false;
+                    }
+
+                    const estatus = normalizar(t.estatusNormalizado);
+
+                    if (filtro === 'activas' && !esActiva(t)) return false;
+                    if (filtro === 'bloqueadas' && estatus !== 'bloqueada') return false;
+                    if (filtro === 'completadas' && !t.esCompletada) return false;
+                    if (filtro === 'editables' && t.esCompletada) return false;
+
+                    return true;
+                });
+
+                if (!lista.length) {
+                    cont.innerHTML = `<div class="et-empty">No hay tareas con el filtro actual.</div>`;
+                    return;
+                }
+
+                cont.innerHTML = `<div class="et-task-list">${lista.map(renderTarea).join('')}</div>`;
+            }
+
+            function renderTarea(t) {
+                const disabled = t.esCompletada ? 'disabled' : '';
+                const completedClass = t.esCompletada ? 'completed' : '';
+                const badge = badgeEstatus(t);
+                const optionsDeptos = departamentos.map(d => `
+                    <option value="${escapeAttr(d)}" ${d === t.departamento ? 'selected' : ''}>${escapeHtml(d)}</option>
+                `).join('');
+
+                const usuariosDepto = usuarios.filter(u =>
+                    normalizar(u.departamento) === normalizar(t.departamento) || !t.departamento
+                );
+
+                const optionsUsuarios = `
+                    <option value="">Sin responsable</option>
+                    ${usuariosDepto.map(u => `
+                        <option value="${escapeAttr(u.correo)}" ${normalizar(u.correo) === normalizar(t.usuarioAsignado) ? 'selected' : ''}>
+                            ${escapeHtml(u.nombre)} · ${escapeHtml(u.departamento)}
+                        </option>
+                    `).join('')}
+                `;
+
+                const optionsDependencias = `
+                    <option value="">Sin dependencia / raíz</option>
+                    ${tareas.filter(x => !x.eliminado && x.uid !== t.uid).map(x => `
+                        <option value="${escapeAttr(x.plantillaId)}" ${x.plantillaId === t.dependeDe_ID ? 'selected' : ''}>
+                            ${escapeHtml(x.nombreTarea || x.plantillaId)}
+                        </option>
+                    `).join('')}
+                `;
+
+                return `
+                    <article class="et-task ${completedClass}" data-uid="${escapeAttr(t.uid)}">
+                        <div class="et-task-head">
+                            <div class="et-task-title">
+                                <span class="et-step">${numero(t.orden)}</span>
+                                <div>
+                                    <div>${escapeHtml(t.nombreTarea || 'Nueva tarea')}</div>
+                                    <div class="small text-muted fw-bold">
+                                        ${escapeHtml(t.plantillaId)} · ${escapeHtml(t.fase || '')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 flex-wrap align-items-center">
+                                ${badge}
+                                ${t.esNueva ? '<span class="et-badge et-badge-green">Nueva</span>' : ''}
+                                ${t.esCompletada ? '<span class="et-badge et-badge-gray">Protegida</span>' : ''}
+                                ${!t.esCompletada ? `
+                                    <button type="button" class="et-btn-red" onclick="eliminarTarea('${escapeAttr(t.uid)}')">
+                                        <i class="bi bi-trash"></i>
+                                        Quitar
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="et-task-body">
+                            <div class="et-grid">
+                                <div class="et-field">
+                                    <label>Tarea</label>
+                                    <input value="${escapeAttr(t.nombreTarea)}" ${disabled}
+                                           onchange="actualizarCampo('${escapeAttr(t.uid)}', 'nombreTarea', this.value)" />
+                                </div>
+
+                                <div class="et-field">
+                                    <label>Departamento</label>
+                                    <select ${disabled} onchange="actualizarDepartamento('${escapeAttr(t.uid)}', this.value)">
+                                        <option value="">Selecciona área...</option>
+                                        ${optionsDeptos}
+                                    </select>
+                                </div>
+
+                                <div class="et-field">
+                                    <label>Responsable</label>
+                                    <select ${disabled} onchange="actualizarCampo('${escapeAttr(t.uid)}', 'usuarioAsignado', this.value)">
+                                        ${optionsUsuarios}
+                                    </select>
+                                </div>
+
+                                <div class="et-field">
+                                    <label>Horas</label>
+                                    <input type="number" min="0.1" step="0.1" value="${escapeAttr(t.duracionHoras)}" ${disabled}
+                                           onchange="actualizarCampo('${escapeAttr(t.uid)}', 'duracionHoras', Number(this.value || 1))" />
+                                </div>
+
+                                <div class="et-field">
+                                    <label>Fase</label>
+                                    <input value="${escapeAttr(t.fase)}" ${disabled}
+                                           onchange="actualizarCampo('${escapeAttr(t.uid)}', 'fase', this.value)" />
+                                </div>
+
+                                <div class="et-field">
+                                    <label>Dependencia</label>
+                                    <select ${disabled} onchange="actualizarCampo('${escapeAttr(t.uid)}', 'dependeDe_ID', this.value)">
+                                        ${optionsDependencias}
+                                    </select>
+                                </div>
+
+                                <div class="et-field">
+                                    <label>Evidencia</label>
+                                    <div class="et-check">
+                                        <input type="checkbox" ${t.requiereEvidencia ? 'checked' : ''} ${disabled}
+                                               onchange="actualizarCampo('${escapeAttr(t.uid)}', 'requiereEvidencia', this.checked)" />
+                                        Requiere evidencia
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${t.esCompletada ? `
+                                <div class="et-danger-note">
+                                    <i class="bi bi-shield-lock-fill me-1"></i>
+                                    Esta tarea ya está completada. No se edita para proteger auditoría, tiempos y evidencia.
+                                </div>
+                            ` : ''}
+                        </div>
+                    </article>
+                `;
+            }
+
+            function badgeEstatus(t) {
+                const e = normalizar(t.estatusNormalizado || t.estatus);
+
+                if (e === 'completada') return '<span class="et-badge et-badge-green">Completada</span>';
+                if (e === 'bloqueada') return '<span class="et-badge et-badge-gray">Bloqueada</span>';
+                if (e === 'pendiente' || e === 'enproceso') return '<span class="et-badge et-badge-blue">Activa</span>';
+
+                return `<span class="et-badge et-badge-yellow">${escapeHtml(t.estatusNormalizado || t.estatus || 'Pendiente')}</span>`;
+            }
+
+            function agregarPaso() {
+                const last = tareas.filter(t => !t.eliminado).slice(-1)[0];
+
+                const nueva = {
+                    uid: `NEW-${cryptoRandom()}`,
+                    idEjecucion: null,
+                    plantillaId: `CUSTOM-${cryptoRandom()}`,
+                    nombreTarea: 'Paso manual',
+                    departamento: DEPTO_ORIGEN || 'TI',
+                    usuarioAsignado: '',
+                    duracionHoras: 1,
+                    dependeDe_ID: last ? last.plantillaId : '',
+                    requiereEvidencia: false,
+                    fase: 'Paso adicional',
+                    estatus: 'Bloqueada',
+                    estatusNormalizado: 'Bloqueada',
+                    esCompletada: false,
+                    esNueva: true,
+                    eliminado: false,
+                    orden: tareas.length + 1
+                };
+
+                tareas.push(nueva);
+                renderTareas();
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+
+            async function eliminarTarea(uid) {
+                const tarea = tareas.find(t => t.uid === uid);
+                if (!tarea) return;
+
+                if (tarea.esCompletada) {
+                    await nsAlert('No puedes eliminar una tarea completada.', 'Tarea protegida', 'warning');
+                    return;
+                }
+
+                if (!(await nsConfirm(`¿Quitar "${tarea.nombreTarea}" del flujo?`, 'Quitar tarea', 'warning', 'Sí, quitar'))) return;
+
+                tarea.eliminado = true;
+
+                tareas
+                    .filter(t => t.dependeDe_ID === tarea.plantillaId)
+                    .forEach(t => t.dependeDe_ID = '');
+
+                renderTareas();
+            }
+
+            function actualizarCampo(uid, campo, valor) {
+                const tarea = tareas.find(t => t.uid === uid);
+                if (!tarea || tarea.esCompletada) return;
+
+                tarea[campo] = valor;
+            }
+
+            function actualizarDepartamento(uid, departamento) {
+                const tarea = tareas.find(t => t.uid === uid);
+                if (!tarea || tarea.esCompletada) return;
+
+                tarea.departamento = departamento;
+                tarea.usuarioAsignado = '';
+
+                renderTareas();
+            }
+
+            async function guardarCambios() {
+                const payloadTareas = tareas
+                    .filter(t => !t.eliminado)
+                    .map(t => ({
+                        idEjecucion: t.idEjecucion,
+                        plantillaId: t.plantillaId,
+                        nombreTarea: t.nombreTarea,
+                        departamento: t.departamento,
+                        usuarioAsignado: t.usuarioAsignado || null,
+                        duracionHoras: Number(t.duracionHoras || 1),
+                        dependeDe_ID: t.dependeDe_ID || null,
+                        requiereEvidencia: Boolean(t.requiereEvidencia),
+                        fase: t.fase || 'Fase General'
+                    }));
+
+                if (!payloadTareas.length) {
+                    await nsAlert('No puedes dejar la OF sin tareas.', 'Flujo vacío', 'warning');
+                    return;
+                }
+
+                const sinNombre = payloadTareas.find(t => !String(t.nombreTarea || '').trim());
+                if (sinNombre) {
+                    await nsAlert('Hay tareas sin nombre.', 'Validación pendiente', 'warning');
+                    return;
+                }
+
+                const sinDepto = payloadTareas.find(t => !String(t.departamento || '').trim());
+                if (sinDepto) {
+                    await nsAlert('Hay tareas sin departamento.', 'Validación pendiente', 'warning');
+                    return;
+                }
+
+                if (!(await nsConfirm('¿Guardar cambios del flujo de tareas?', 'Guardar flujo', 'info', 'Guardar cambios'))) return;
+
+                const body = {
+                    id: ORDEN_ID,
+                    clienteId: CLIENTE_ID,
+                    proyectoId: PROYECTO_ID,
+                    tipoProceso: TIPO_PROCESO,
+                    departamentoOrigen: DEPTO_ORIGEN,
+                    tareas: payloadTareas
+                };
+
+                try {
+                    const data = await fetchJson(`/OrdenesFabricacion/${encodeURIComponent(ORDEN_ID)}/TareasEdit`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(body)
+                    });
+
+                    nsToast(data.mensaje || 'Tareas actualizadas correctamente.', 'success', 'Guardado correcto');
+                    window.setTimeout(() => { window.location.href = `/HojaViajera/${encodeURIComponent(ORDEN_ID)}`; }, 650);
+                } catch (error) {
+                    await nsAlert(`No se pudo guardar:\n${error.message}`, 'Error al guardar', 'error');
+                }
+            }
+
+            function esActiva(t) {
+                const e = normalizar(t.estatusNormalizado || t.estatus);
+                return e === 'pendiente' || e === 'enproceso' || e === 'liberada' || e === 'asignada';
+            }
+
+
+
+        function nsToast(message, type = 'info', title = null, timeout = 3600) {
+            const stack = document.getElementById('nsToastStack');
+            if (!stack) return;
+
+            const icons = {
+                success: 'bi-check-circle-fill',
+                error: 'bi-x-circle-fill',
+                warning: 'bi-exclamation-triangle-fill',
+                info: 'bi-info-circle-fill'
+            };
+
+            const titles = {
+                success: 'Listo',
+                error: 'Error',
+                warning: 'Atención',
+                info: 'Aviso'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `ns-toast ${type}`;
+            toast.innerHTML = `
+                <div class="ns-toast-icon">
+                    <i class="bi ${icons[type] || icons.info}"></i>
+                </div>
+                <div>
+                    <div class="ns-toast-title">${escapeHtml(title || titles[type] || titles.info)}</div>
+                    <div class="ns-toast-message">${escapeHtml(message)}</div>
+                </div>
+            `;
+
+            stack.appendChild(toast);
+
+            window.setTimeout(() => {
+                toast.classList.add('removing');
+                window.setTimeout(() => toast.remove(), 220);
+            }, timeout);
+        }
+
+        function nsAlert(message, title = 'Aviso', type = 'info') {
+            return nsConfirm(message, title, type, 'Entendido', false);
+        }
+
+        function nsConfirm(message, title = 'Confirmar', type = 'info', confirmText = 'Aceptar', showCancel = true) {
+            return new Promise(resolve => {
+                const backdrop = document.getElementById('nsDialogBackdrop');
+                const dialog = document.getElementById('nsDialog');
+                const icon = document.getElementById('nsDialogIcon');
+                const titleEl = document.getElementById('nsDialogTitle');
+                const messageEl = document.getElementById('nsDialogMessage');
+                const cancelBtn = document.getElementById('nsDialogCancel');
+                const confirmBtn = document.getElementById('nsDialogConfirm');
+
+                const icons = {
+                    success: 'bi-check-circle-fill',
+                    error: 'bi-x-circle-fill',
+                    warning: 'bi-exclamation-triangle-fill',
+                    info: 'bi-info-circle-fill'
+                };
+
+                dialog.className = `ns-dialog ${type}`;
+                icon.innerHTML = `<i class="bi ${icons[type] || icons.info}"></i>`;
+                titleEl.innerText = title;
+                messageEl.innerText = message;
+                confirmBtn.innerHTML = `<i class="bi bi-check2-circle"></i>${escapeHtml(confirmText)}`;
+                confirmBtn.className = `ns-dialog-btn ns-dialog-confirm ${type}`;
+                cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
+
+                const cleanup = (value) => {
+                    backdrop.classList.remove('show');
+                    backdrop.setAttribute('aria-hidden', 'true');
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    backdrop.onclick = null;
+                    document.onkeydown = null;
+                    resolve(value);
+                };
+
+                confirmBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+                backdrop.onclick = (ev) => {
+                    if (ev.target === backdrop && showCancel) cleanup(false);
+                };
+                document.onkeydown = (ev) => {
+                    if (ev.key === 'Escape' && showCancel) cleanup(false);
+                };
+
+                backdrop.classList.add('show');
+                backdrop.setAttribute('aria-hidden', 'false');
+                window.setTimeout(() => confirmBtn.focus(), 80);
+            });
+        }
+
+
+        async function autoAsignarResponsables() {
+            const confirmado = await nsConfirm(
+                'El sistema revisará las tareas abiertas y sugerirá responsables según el área, el tipo de trabajo y la carga actual. Las tareas terminadas no se tocarán.',
+                'Sugerencia de responsables',
+                'info',
+                'Aplicar sugerencia'
+            );
+
+            if (!confirmado) return;
+
+            try {
+                const data = await fetchJson(`/OrdenesFabricacion/${encodeURIComponent(ORDEN_ID)}/AutoAsignarResponsables`, {
+                    method: 'POST'
+                });
+
+                nsToast(data.mensaje || 'Responsables asignados correctamente.', 'success', 'Responsables sugeridos');
+
+                await cargarEditor();
+            } catch (error) {
+                await nsAlert(`No se pudo autoasignar:\n${error.message}`, 'Error al sugerir responsables', 'error');
+            }
+        }
+
+        async function recalcularTimeline() {
+            if (!(await nsConfirm('¿Recalcular timeline de esta OF con las dependencias y duraciones actuales?', 'Recalcular timeline', 'info', 'Recalcular'))) return;
+
+            try {
+                const data = await fetchJson(`/OrdenesFabricacion/${encodeURIComponent(ORDEN_ID)}/RecalcularTimeline`, {
+                    method: 'POST'
+                });
+
+                nsToast(data.mensaje || 'Timeline recalculado correctamente.', 'success', 'Timeline actualizado');
+                await cargarEditor();
+            } catch (error) {
+                await nsAlert(`No se pudo recalcular:\n${error.message}`, 'Error de timeline', 'error');
+            }
+        }
+
+        function renderOpcionesFase(faseActual) {
+            const actual = normalizarFase(faseActual || 'Fase General');
+
+            return FASES_EDITOR.map(f => `
+                <option value="${escapeAttr(f)}" ${normalizar(f) === normalizar(actual) ? 'selected' : ''}>
+                    ${escapeHtml(f)}
+                </option>
+            `).join('');
+        }
+
+        function normalizarFase(value) {
+            const raw = String(value || '').trim();
+
+            if (!raw || /^\\d+(\\.\\d+)?$/.test(raw)) {
+                return 'Fase General';
+            }
+
+            const encontrada = FASES_EDITOR.find(f => normalizar(f) === normalizar(raw));
+
+            return encontrada || raw;
+        }
+
+        function faseValida(value) {
+            const raw = String(value || '').trim();
+
+            if (!raw) return false;
+            if (/^\\d+(\\.\\d+)?$/.test(raw)) return false;
+
+            return true;
+        }
+
+        function normalizarHoras(value) {
+            const n = Number(value || 0);
+
+            if (!Number.isFinite(n) || n <= 0) return 1;
+
+            return Math.round(n * 100) / 100;
+        }
+
+        function minutosTexto(horas) {
+            const h = normalizarHoras(horas);
+            const minutos = Math.round(h * 60);
+
+            if (h < 1) {
+                return `${minutos} min`;
+            }
+
+            return `${h.toLocaleString('es-MX', { maximumFractionDigits: 2 })} h · ${minutos} min`;
+        }
+
+        function cryptoRandom() {
+                if (window.crypto && window.crypto.getRandomValues) {
+                    const arr = new Uint32Array(2);
+                    window.crypto.getRandomValues(arr);
+                    return `${arr[0].toString(16)}${arr[1].toString(16)}`;
+                }
+
+                return `${Date.now()}${Math.floor(Math.random() * 100000)}`;
+            }
+
+            function numero(value) {
+                const n = Number(value || 0);
+                if (Number.isInteger(n)) return n.toLocaleString('es-MX');
+                return n.toLocaleString('es-MX', { maximumFractionDigits: 2 });
+            }
+
+            function normalizar(value) {
+                return String(value || '')
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9]/g, '');
+            }
+
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replaceAll('&', '&amp;')
+                    .replaceAll('<', '&lt;')
+                    .replaceAll('>', '&gt;')
+                    .replaceAll('"', '&quot;')
+                    .replaceAll("'", '&#039;');
+            }
+
+            function escapeAttr(value) {
+                return escapeHtml(value);
+            }
+    </script>
+}

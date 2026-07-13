@@ -1,0 +1,2851 @@
+@{
+    var activeMenu = Convert.ToString(ViewData["ActiveMenu"]) ?? "";
+
+    var clsDashboard = activeMenu == "Dashboard" ? "active" : "";
+    var clsMisTareas = activeMenu == "MisTareas" ? "active" : "";
+    var clsHojasViajeras = activeMenu == "HojaViajera" || activeMenu == "HojasViajeras" ? "active" : "";
+    var clsClientes = activeMenu == "Clientes" ? "active" : "";
+    var clsProyectos = activeMenu == "Proyectos" ? "active" : "";
+    var clsConfiguracion = activeMenu == "Configuracion" ? "active" : "";
+    var clsUsuarios = activeMenu == "Usuarios" ? "active" : "";
+    var clsDepartamentos = activeMenu == "Departamentos" ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | NS Group ERP</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+
+    <style>
+        :root {
+            --ns-sidebar-bg: #0f172a;
+            --ns-sidebar-hover: #1e293b;
+            --ns-sidebar-text: #94a3b8;
+            --ns-sidebar-active: #3b82f6;
+            --ns-bg: #f1f5f9;
+            --ns-surface: #ffffff;
+            --ns-primary: #1e293b;
+            --ns-accent: #4f46e5;
+            --ns-text-light: #64748b;
+            --ns-border: #e2e8f0;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--ns-bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--ns-primary);
+            font-size: 0.95rem;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .pantalla {
+            display: none;
+            opacity: 0;
+            transition: opacity .5s ease;
+        }
+
+            .pantalla.activa {
+                display: block;
+                opacity: 1;
+            }
+
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            position: relative;
+        }
+
+            .login-wrapper::after {
+                content: '';
+                position: absolute;
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, rgba(79, 70, 229, .15) 0%, rgba(0,0,0,0) 70%);
+                border-radius: 50%;
+                top: -10%;
+                right: -10%;
+            }
+
+        .login-card {
+            background: rgba(255, 255, 255, .95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 3.5rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,.5);
+            z-index: 2;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--ns-sidebar-bg);
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0,0,0,.1);
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,.05);
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg, var(--ns-accent) 0%, #818cf8 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, .4);
+        }
+
+        .brand-text {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -.5px;
+        }
+
+        .sidebar-nav {
+            padding: 1.5rem 1rem;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            font-size: .75rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: #475569;
+            letter-spacing: 1px;
+            margin: 1.5rem 0 .5rem 1rem;
+        }
+
+            .nav-section:first-child {
+                margin-top: 0;
+            }
+
+        .btn-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: .85rem 1rem;
+            color: var(--ns-sidebar-text);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all .2s ease;
+            margin-bottom: 4px;
+        }
+
+            .btn-menu i {
+                font-size: 1.2rem;
+                transition: color .2s;
+            }
+
+            .btn-menu:hover {
+                background: var(--ns-sidebar-hover);
+                color: #ffffff;
+                transform: translateX(4px);
+            }
+
+            .btn-menu.active {
+                background: var(--ns-sidebar-active) !important;
+                color: white !important;
+                box-shadow: 0 4px 12px rgba(59, 130, 246, .3);
+            }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,.05);
+            background: rgba(0,0,0,.2);
+        }
+
+        .btn-crear {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            width: 100%;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, .4);
+            transition: all .3s ease;
+        }
+
+            .btn-crear:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(37, 99, 235, .6);
+            }
+
+        .main-wrapper {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            background: var(--ns-bg);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: rgba(255, 255, 255, .85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--ns-border);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .content-area {
+            padding: 2rem;
+            flex-grow: 1;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .card {
+            border-radius: 16px;
+            border: 1px solid var(--ns-border);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.05), 0 2px 4px -1px rgba(0,0,0,.03);
+            background: var(--ns-surface);
+        }
+
+        .builder-header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .builder-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .builder-kpi {
+            background: white;
+            border: 1px solid var(--ns-border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, .04);
+        }
+
+        .builder-kpi-value {
+            font-size: 1.45rem;
+            font-weight: 950;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .builder-kpi-label {
+            color: #64748b;
+            font-size: .68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-top: 6px;
+        }
+
+        .builder-toolbar {
+            background: white;
+            border: 1px solid var(--ns-border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .builder-search {
+            min-width: 280px;
+            border: 1px solid var(--ns-border);
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-weight: 750;
+            background: #f8fafc;
+        }
+
+            .builder-search:focus {
+                outline: none;
+                border-color: #6366f1;
+                background: white;
+                box-shadow: 0 0 0 4px rgba(99, 102, 241, .1);
+            }
+
+        .depto-group {
+            background: white;
+            border: 1px solid var(--ns-border);
+            border-radius: 18px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15,23,42,.04);
+        }
+
+            .depto-group summary {
+                cursor: pointer;
+                list-style: none;
+            }
+
+                .depto-group summary::-webkit-details-marker {
+                    display: none;
+                }
+
+        .depto-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            font-weight: 900;
+            color: var(--ns-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--ns-border);
+        }
+
+        .depto-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .route-pill {
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: .68rem;
+            font-weight: 950;
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+            .route-pill.fort {
+                background: #dcfce7;
+                color: #166534;
+            }
+
+            .route-pill.mixto {
+                background: #fef3c7;
+                color: #92400e;
+            }
+
+        .task-row {
+            display: grid;
+            grid-template-columns: 54px 1.35fr 190px 95px 260px;
+            align-items: center;
+            gap: 1rem;
+            padding: .9rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+            .task-row:last-child {
+                border-bottom: none;
+            }
+
+        .task-name-input {
+            font-weight: 800;
+            color: var(--ns-primary);
+            border: 1px solid transparent;
+            background: transparent;
+            width: 100%;
+            padding: .25rem;
+            border-radius: 8px;
+        }
+
+            .task-name-input:focus {
+                border: 1px solid #c7d2fe;
+                background: #f8fafc;
+                outline: none;
+            }
+
+        .area-select,
+        .user-select {
+            background: #f8fafc;
+            border: 1px solid var(--ns-border);
+            border-radius: 10px;
+            padding: .45rem .6rem;
+            font-weight: 700;
+            font-size: .85rem;
+            color: var(--ns-text-light);
+            width: 100%;
+        }
+
+        .time-input {
+            width: 72px;
+            text-align: center;
+            font-weight: 900;
+            color: var(--ns-accent);
+            background: #eef2ff;
+            border: none;
+            border-radius: 8px;
+            padding: .4rem;
+        }
+
+        .task-disabled {
+            opacity: .48;
+            background: #fafafa;
+        }
+
+        .tag-neurona {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 999px;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 4px 9px;
+            font-size: .68rem;
+            font-weight: 900;
+            margin-top: 4px;
+        }
+
+        .tag-fort {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .tag-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .builder-footer-sticky {
+            position: sticky;
+            bottom: 0;
+            background: rgba(248, 250, 252, .92);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--ns-border);
+            padding: 16px 0 0;
+            margin-top: 18px;
+            z-index: 5;
+        }
+
+        @@media (max-width: 1200px) {
+            .builder-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .task-row {
+                grid-template-columns: 50px 1fr;
+            }
+
+                .task-row > div {
+                    width: 100%;
+                }
+
+            .area-select,
+            .user-select {
+                width: 100%;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .builder-summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .content-area {
+                padding: 1rem;
+            }
+        }
+
+        /* ============================================================
+           NS Group ERP - Login Premium v23
+           ============================================================ */
+
+        .login-wrapper {
+            min-height: 100vh;
+            padding: clamp(18px, 3vw, 42px);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(99, 102, 241, .42), transparent 28%),
+                radial-gradient(circle at 86% 12%, rgba(14, 165, 233, .34), transparent 30%),
+                radial-gradient(circle at 65% 90%, rgba(16, 185, 129, .20), transparent 28%),
+                linear-gradient(135deg, #020617 0%, #0f172a 42%, #111827 100%);
+        }
+
+            .login-wrapper::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background-image:
+                    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+                background-size: 42px 42px;
+                mask-image: radial-gradient(circle at center, black 0%, transparent 74%);
+                pointer-events: none;
+                animation: nsLoginGrid 26s linear infinite;
+            }
+
+            .login-wrapper::after {
+                content: "";
+                position: absolute;
+                width: 620px;
+                height: 620px;
+                border-radius: 999px;
+                background:
+                    radial-gradient(circle, rgba(255,255,255,.14) 0%, rgba(255,255,255,.04) 34%, transparent 68%);
+                top: -210px;
+                right: -190px;
+                filter: blur(.2px);
+                pointer-events: none;
+            }
+
+        @@keyframes nsLoginGrid {
+            from {
+                transform: translate3d(0,0,0);
+            }
+
+            to {
+                transform: translate3d(42px,42px,0);
+            }
+        }
+
+        .login-shell {
+            position: relative;
+            z-index: 3;
+            width: min(1120px, 100%);
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(390px, .85fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .login-hero-panel,
+        .login-card {
+            border: 1px solid rgba(255,255,255,.16);
+            box-shadow: 0 34px 100px rgba(0,0,0,.34);
+            backdrop-filter: blur(18px);
+        }
+
+        .login-hero-panel {
+            position: relative;
+            overflow: hidden;
+            border-radius: 36px;
+            padding: clamp(28px, 4vw, 54px);
+            min-height: 650px;
+            background:
+                radial-gradient(circle at 88% 14%, rgba(34, 211, 238, .30), transparent 28%),
+                radial-gradient(circle at 15% 78%, rgba(79, 70, 229, .34), transparent 30%),
+                linear-gradient(135deg, rgba(15,23,42,.86), rgba(30,41,59,.58));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .login-hero-panel::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background:
+                    linear-gradient(120deg, transparent 0%, rgba(255,255,255,.08) 42%, transparent 68%);
+                transform: translateX(-80%);
+                animation: nsLoginShine 7s ease-in-out infinite;
+                pointer-events: none;
+            }
+
+        @@keyframes nsLoginShine {
+            0%, 42% {
+                transform: translateX(-85%);
+            }
+
+            62%, 100% {
+                transform: translateX(85%);
+            }
+        }
+
+        .login-brand-row {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .login-brand-mark {
+            width: 58px;
+            height: 58px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #4f46e5 0%, #22d3ee 100%);
+            color: white;
+            box-shadow: 0 20px 48px rgba(79,70,229,.38);
+            font-size: 1.7rem;
+        }
+
+        .login-brand-name {
+            font-size: 1.18rem;
+            font-weight: 950;
+            letter-spacing: -.04em;
+        }
+
+        .login-brand-meta {
+            color: rgba(226,232,240,.72);
+            font-size: .78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .11em;
+        }
+
+        .login-hero-main {
+            position: relative;
+            z-index: 2;
+            max-width: 650px;
+            padding: 42px 0;
+        }
+
+        .login-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #dbeafe;
+            font-size: .73rem;
+            font-weight: 950;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: 22px;
+        }
+
+        .login-hero-title {
+            font-size: clamp(2.45rem, 5vw, 4.85rem);
+            line-height: .96;
+            letter-spacing: -.08em;
+            font-weight: 950;
+            margin: 0;
+        }
+
+        .login-hero-text {
+            max-width: 560px;
+            color: rgba(226,232,240,.78);
+            font-size: 1rem;
+            font-weight: 650;
+            line-height: 1.6;
+            margin-top: 22px;
+        }
+
+        .login-orbit {
+            position: absolute;
+            right: 42px;
+            bottom: 50px;
+            width: 182px;
+            height: 182px;
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            opacity: .92;
+        }
+
+            .login-orbit::before,
+            .login-orbit::after {
+                content: "";
+                position: absolute;
+                border-radius: 999px;
+                border: 1px solid rgba(255,255,255,.12);
+            }
+
+            .login-orbit::before {
+                inset: 22px;
+            }
+
+            .login-orbit::after {
+                inset: 48px;
+            }
+
+        .login-orbit-core {
+            width: 58px;
+            height: 58px;
+            border-radius: 22px;
+            background: rgba(255,255,255,.14);
+            border: 1px solid rgba(255,255,255,.18);
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            font-size: 1.45rem;
+            box-shadow: 0 18px 40px rgba(0,0,0,.22);
+        }
+
+        .login-feature-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            padding-right: 210px;
+        }
+
+        .login-feature {
+            border-radius: 22px;
+            padding: 17px;
+            background: rgba(15,23,42,.48);
+            border: 1px solid rgba(255,255,255,.12);
+            min-height: 124px;
+        }
+
+        .login-feature-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.12);
+            color: #bfdbfe;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 13px;
+            font-size: 1.1rem;
+        }
+
+        .login-feature-title {
+            font-weight: 950;
+            letter-spacing: -.03em;
+            margin-bottom: 4px;
+        }
+
+        .login-feature-text {
+            color: rgba(226,232,240,.68);
+            font-size: .76rem;
+            font-weight: 650;
+            line-height: 1.45;
+        }
+
+        .login-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 36px;
+            padding: clamp(24px, 3vw, 38px);
+            background: rgba(255,255,255,.94);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+            .login-card::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(circle at 80% 0%, rgba(79,70,229,.13), transparent 30%),
+                    radial-gradient(circle at 10% 86%, rgba(14,165,233,.10), transparent 28%);
+                pointer-events: none;
+            }
+
+        .login-card-inner {
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-mobile-brand {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .login-card-title {
+            font-size: 2rem;
+            font-weight: 950;
+            letter-spacing: -.065em;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .login-card-subtitle {
+            color: #64748b;
+            font-size: .92rem;
+            font-weight: 700;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .login-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .login-status-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .login-status-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 0 6px rgba(34,197,94,.12);
+        }
+
+        .login-status-title {
+            color: #0f172a;
+            font-size: .82rem;
+            font-weight: 950;
+        }
+
+        .login-status-text {
+            color: #64748b;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+
+        .login-status-badge {
+            flex: 0 0 auto;
+            border-radius: 999px;
+            padding: 6px 10px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: .68rem;
+            font-weight: 950;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .login-field {
+            margin-bottom: 14px;
+        }
+
+        .login-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #334155;
+            font-size: .72rem;
+            font-weight: 950;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            margin-bottom: 8px;
+        }
+
+        .login-input-wrap {
+            position: relative;
+        }
+
+        .login-input {
+            width: 100%;
+            min-height: 58px;
+            border: 1px solid #dbe4f0 !important;
+            border-radius: 18px !important;
+            background: #f8fafc !important;
+            color: #0f172a;
+            font-weight: 850;
+            padding: 15px 48px 15px 46px !important;
+            box-shadow: none !important;
+            transition: all .18s ease;
+        }
+
+            .login-input:focus {
+                border-color: #6366f1 !important;
+                background: #ffffff !important;
+                box-shadow: 0 0 0 5px rgba(99,102,241,.12) !important;
+            }
+
+        .login-input-icon {
+            position: absolute;
+            left: 17px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            z-index: 3;
+            font-size: 1.08rem;
+        }
+
+        .login-eye {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 14px;
+            background: #eef2ff;
+            color: #4f46e5;
+            z-index: 4;
+            display: grid;
+            place-items: center;
+            transition: all .16s ease;
+        }
+
+            .login-eye:hover {
+                background: #e0e7ff;
+                transform: translateY(-50%) scale(1.03);
+            }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0 18px;
+            flex-wrap: wrap;
+        }
+
+        .login-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #475569;
+            font-size: .82rem;
+            font-weight: 800;
+        }
+
+            .login-check input {
+                width: 17px;
+                height: 17px;
+                accent-color: #4f46e5;
+            }
+
+        .login-link {
+            border: 0;
+            background: transparent;
+            color: #2563eb;
+            font-weight: 950;
+            font-size: .82rem;
+            text-decoration: none;
+            padding: 0;
+        }
+
+            .login-link:hover {
+                color: #1d4ed8;
+                text-decoration: underline;
+            }
+
+        .login-submit {
+            min-height: 60px;
+            border: 0;
+            border-radius: 20px;
+            width: 100%;
+            color: white;
+            font-weight: 950;
+            background:
+                radial-gradient(circle at 80% 0%, rgba(255,255,255,.20), transparent 28%),
+                linear-gradient(135deg, #4f46e5 0%, #2563eb 52%, #0ea5e9 100%);
+            box-shadow: 0 22px 46px rgba(37,99,235,.32);
+            transition: all .18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+            .login-submit:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 26px 54px rgba(37,99,235,.40);
+            }
+
+            .login-submit:disabled {
+                opacity: .78;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+        .login-error {
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            font-size: .82rem;
+            font-weight: 850;
+            text-align: left;
+        }
+
+        .login-error i {
+            margin-top: 1px;
+            flex: 0 0 auto;
+        }
+
+        .login-caps {
+            display: none;
+            margin-top: 9px;
+            color: #92400e;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 14px;
+            padding: 8px 10px;
+            font-size: .76rem;
+            font-weight: 850;
+        }
+
+        .login-footnote {
+            margin-top: 22px;
+            color: #64748b;
+            font-size: .75rem;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .login-footnote strong {
+            color: #334155;
+            font-weight: 950;
+        }
+
+        .login-modal-content {
+            border-radius: 28px !important;
+            overflow: hidden;
+            border: 1px solid rgba(226,232,240,.9) !important;
+        }
+
+        .login-modal-head {
+            padding: 22px 24px 0;
+        }
+
+        .login-modal-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 18px;
+            background: #eef2ff;
+            color: #4f46e5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        @@media (max-width: 1050px) {
+            .login-shell {
+                grid-template-columns: 1fr;
+                max-width: 560px;
+            }
+
+            .login-hero-panel {
+                display: none;
+            }
+
+            .login-mobile-brand {
+                display: block;
+            }
+
+            .login-card {
+                min-height: auto;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .login-wrapper {
+                padding: 14px;
+            }
+
+            .login-card {
+                border-radius: 28px;
+                padding: 22px;
+            }
+
+            .login-card-title {
+                font-size: 1.7rem;
+            }
+
+            .login-options {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <div id="pantallaLogin" class="pantalla">
+        <div class="login-wrapper">
+            <div class="login-shell">
+                <section class="login-hero-panel" aria-label="Presentación NS Group ERP">
+                    <div class="login-brand-row">
+                        <div class="login-brand-mark">
+                            <i class="bi bi-hexagon-fill"></i>
+                        </div>
+                        <div>
+                            <div class="login-brand-name">NS Group ERP</div>
+                            <div class="login-brand-meta">Centro operativo</div>
+                        </div>
+                    </div>
+
+                    <div class="login-hero-main">
+                        <div class="login-chip">
+                            <i class="bi bi-shield-check"></i>
+                            Acceso seguro
+                        </div>
+
+                        <h1 class="login-hero-title">
+                            Control total de tus hojas viajeras.
+                        </h1>
+
+                        <p class="login-hero-text">
+                            Gestiona órdenes de fabricación, tareas activas, responsables, evidencias, alertas y trazabilidad desde un solo lugar.
+                        </p>
+                    </div>
+
+                    <div class="login-feature-grid">
+                        <div class="login-feature">
+                            <div class="login-feature-icon"><i class="bi bi-diagram-3"></i></div>
+                            <div class="login-feature-title">Flujo vivo</div>
+                            <div class="login-feature-text">Visualiza cada paso y el área que debe actuar.</div>
+                        </div>
+
+                        <div class="login-feature">
+                            <div class="login-feature-icon"><i class="bi bi-person-check"></i></div>
+                            <div class="login-feature-title">Responsables</div>
+                            <div class="login-feature-text">Cada usuario ve únicamente lo que debe trabajar.</div>
+                        </div>
+
+                        <div class="login-feature">
+                            <div class="login-feature-icon"><i class="bi bi-bell"></i></div>
+                            <div class="login-feature-title">Alertas</div>
+                            <div class="login-feature-text">Detecta atrasos y prioridades antes de que escalen.</div>
+                        </div>
+                    </div>
+
+                    <div class="login-orbit" aria-hidden="true">
+                        <div class="login-orbit-core">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="login-card" aria-label="Inicio de sesión">
+                    <div class="login-card-inner">
+                        <div class="login-mobile-brand">
+                            <div class="login-brand-mark mx-auto mb-3">
+                                <i class="bi bi-hexagon-fill"></i>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <h2 class="login-card-title">Bienvenido</h2>
+                            <p class="login-card-subtitle">
+                                Inicia sesión con tu correo corporativo para continuar con la operación.
+                            </p>
+                        </div>
+
+                        <div class="login-status">
+                            <div class="login-status-left">
+                                <span class="login-status-dot"></span>
+                                <div>
+                                    <div class="login-status-title">ERP disponible</div>
+                                    <div class="login-status-text">Conexión local protegida</div>
+                                </div>
+                            </div>
+                            <span class="login-status-badge">Online</span>
+                        </div>
+
+                        <form id="frmLogin" onsubmit="iniciarSesion(event)" autocomplete="off" novalidate>
+                            <div class="login-field">
+                                <label class="login-label" for="txtCorreo">
+                                    <i class="bi bi-envelope"></i>
+                                    Correo corporativo
+                                </label>
+
+                                <div class="login-input-wrap">
+                                    <i class="bi bi-person login-input-icon"></i>
+                                    <input type="email"
+                                           id="txtCorreo"
+                                           name="ns_login_correo"
+                                           class="form-control login-input"
+                                           placeholder="usuario@nsgroup.com.mx"
+                                           autocomplete="username"
+                                           inputmode="email"
+                                           required />
+                                </div>
+                            </div>
+
+                            <div class="login-field">
+                                <label class="login-label" for="txtPass">
+                                    <i class="bi bi-key"></i>
+                                    Contraseña
+                                </label>
+
+                                <div class="login-input-wrap">
+                                    <i class="bi bi-lock login-input-icon"></i>
+                                    <input type="password"
+                                           id="txtPass"
+                                           name="ns_login_password"
+                                           class="form-control login-input"
+                                           placeholder="Tu contraseña"
+                                           autocomplete="current-password"
+                                           required />
+
+                                    <button type="button" class="login-eye" onclick="alternarPasswordLogin()" aria-label="Mostrar u ocultar contraseña">
+                                        <i class="bi bi-eye" id="icoTogglePass"></i>
+                                    </button>
+                                </div>
+
+                                <div id="msgCapsLock" class="login-caps">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    Bloq Mayús está activo.
+                                </div>
+                            </div>
+
+                            <div class="login-options">
+                                <label class="login-check">
+                                    <input type="checkbox" id="chkRecordarCorreo" />
+                                    Recordar correo
+                                </label>
+
+                                <button type="button" class="login-link" onclick="abrirRecuperacionPassword()">
+                                    ¿Olvidaste tu contraseña?
+                                </button>
+                            </div>
+
+                            <button type="submit" id="btnLoginSubmit" class="login-submit">
+                                <span id="loginSubmitIcon"><i class="bi bi-box-arrow-in-right"></i></span>
+                                <span id="loginSubmitText">Entrar al ERP</span>
+                            </button>
+
+                            <div id="msgError" class="login-error">
+                                <i class="bi bi-exclamation-circle"></i>
+                                <span id="msgErrorText">Correo o contraseña incorrectos.</span>
+                            </div>
+
+                            <div class="login-footnote">
+                                <strong>NS Group ERP</strong> protege el acceso por rol. Si es tu primer acceso o recuperaste contraseña, el sistema puede pedirte cambiarla.
+                            </div>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantallaApp" class="pantalla app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon"><i class="bi bi-hexagon-fill"></i></div>
+                <div class="brand-text">NS Group</div>
+            </div>
+
+            <div class="sidebar-nav custom-scroll">
+                <div class="nav-section">Módulo Operativo</div>
+
+                <a href="/Home/Index" id="menuDashboard" style="display:none;" class="btn-menu @clsDashboard">
+                    <i class="bi bi-grid-1x2"></i> Tablero Global
+                </a>
+
+                <a href="/MisTareas" class="btn-menu @clsMisTareas">
+                    <i class="bi bi-person-workspace"></i> Mi Bandeja
+                </a>
+
+                <a href="/OrdenesFabricacion/Index" id="menuHojasViajeras" style="display:none;" class="btn-menu @clsHojasViajeras">
+                    <i class="bi bi-diagram-3"></i> Hojas Viajeras
+                </a>
+
+                <div id="menuAdministracion" style="display:none;">
+                    <div class="nav-section">Catálogos & Config</div>
+
+                    <a href="/Clientes/Index" class="btn-menu @clsClientes">
+                        <i class="bi bi-buildings"></i> Clientes
+                    </a>
+
+                    <a href="/Proyectos/Index" class="btn-menu @clsProyectos">
+                        <i class="bi bi-folder2-open"></i> Proyectos
+                    </a>
+
+                    <a href="/Configuracion/Index" class="btn-menu @clsConfiguracion">
+                        <i class="bi bi-sliders"></i> Configuración
+                    </a>
+
+                    <a href="/Usuarios/Index" class="btn-menu @clsUsuarios">
+                        <i class="bi bi-people"></i> Personal
+                    </a>
+
+                    <a href="/Departamentos/Index" class="btn-menu @clsDepartamentos">
+                        <i class="bi bi-tags"></i> Departamentos
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-footer" id="btnMenuNuevaOF" style="display:none;">
+                <button class="btn-crear" onclick="iniciarWizard()">
+                    <i class="bi bi-plus-lg fs-5"></i> Crear Orden (OF)
+                </button>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div>
+                    <h5 class="m-0 fw-bold text-dark d-none d-md-block">@ViewData["Title"]</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end">
+                        <div class="fw-bold" id="lblUsuarioNombre" style="color:var(--ns-primary);line-height:1.2;">Usuario</div>
+                        <div class="small fw-semibold text-muted" id="lblUsuarioDepto">Depto</div>
+                    </div>
+
+                    <div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:var(--ns-primary);font-size:1.2rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="border-start ps-3 ms-1">
+                        <button class="btn btn-sm text-danger border-0 rounded-circle p-2" onclick="cerrarSesion()" title="Cerrar Sesión">
+                            <i class="bi bi-box-arrow-right fs-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalBuilderOF" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px;background-color:#f8fafc;">
+                <div class="builder-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="fw-bolder m-0">
+                            <i class="bi bi-rocket-takeoff me-2"></i>Apertura de Flujo Operativo
+                        </h4>
+                        <div class="small text-white-50 mt-1">
+                            Crea la OF, ajusta tareas y deja responsables sugeridos por neurona.
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-4 p-md-5 custom-scroll">
+                    <div id="builder-paso1">
+                        <div class="row g-4">
+                            <div class="col-md-7">
+                                <h6 class="fw-bold text-muted text-uppercase mb-3">1. Datos del Expediente</h6>
+
+                                <div class="card p-4 border-0 shadow-sm">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" id="wizId" class="form-control fw-bolder fs-5 text-primary bg-light border-0" required placeholder="Folio" />
+                                        <label>Folio Oficial</label>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-muted">Cliente Base</label>
+                                            <select id="wizCliente" class="form-select bg-light border-0" onchange="consultarIA()"></select>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-muted">Proyecto Asignado</label>
+                                            <select id="wizProyecto" class="form-select bg-light border-0"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <h6 class="fw-bold text-muted text-uppercase mb-3">2. Selección de Ruta</h6>
+
+                                <div class="card p-4 border-0 shadow-sm">
+                                    <div id="cajaIA" class="alert alert-primary border-0 rounded-3 mb-3 d-none p-2 px-3">
+                                        <div class="d-flex align-items-center gap-2 fw-bold small mb-1">
+                                            <i class="bi bi-magic"></i> Sugerencia IA
+                                        </div>
+                                        <div class="small" id="txtIA" style="font-size:.8rem;">Buscando historial...</div>
+                                    </div>
+
+                                    <label class="form-label fw-bold small text-muted">Proceso Base</label>
+
+                                    <select id="wizProceso" class="form-select form-select-lg fw-bold bg-light border-0 mb-4">
+                                        <option value="NS Equipo">Línea: NS Equipo</option>
+                                        <option value="NS Fort">Línea: NS Fort / Ford</option>
+                                        <option value="Ambos">Flujo Mixto: NS Equipo + NS Fort</option>
+                                    </select>
+
+                                    <button type="button" class="btn btn-primary w-100 py-3 fw-bold rounded-3" onclick="cargarCanvasTareas()">
+                                        Continuar al Canvas <i class="bi bi-arrow-right ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="builder-paso2" class="d-none">
+                        <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3">
+                            <div>
+                                <button class="btn btn-sm btn-light border fw-bold mb-2 rounded-3" onclick="volverPaso1()">
+                                    <i class="bi bi-arrow-left me-1"></i>Regresar
+                                </button>
+
+                                <h4 class="fw-bolder text-dark m-0">Ajuste de Tareas</h4>
+                                <p class="text-muted small m-0">
+                                    Revisa ruta, responsable, área y duración antes de lanzar la orden.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div id="canvas-deptos"></div>
+
+                        <div class="builder-footer-sticky">
+                            <div class="d-flex justify-content-between gap-3 flex-wrap align-items-center">
+                                <div class="small text-muted fw-bold">
+                                    <i class="bi bi-cpu me-1"></i>
+                                    La neurona sugiere responsables, pero puedes cambiarlos antes de lanzar.
+                                </div>
+
+                                <button class="btn btn-success fw-bold px-4 py-2 rounded-3 shadow-sm" onclick="desplegarOrdenFinal()">
+                                    <i class="bi bi-send-fill me-2"></i>Lanzar Orden
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="modalCambioPassword" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:22px;">
+                <div class="modal-header border-0 pb-0">
+                    <div>
+                        <h5 class="fw-bolder m-0">
+                            <i class="bi bi-shield-lock text-primary me-2"></i>Cambiar contraseña
+                        </h5>
+                        <div class="small text-muted fw-semibold mt-1" id="msgCambioPasswordIntro">
+                            Actualiza tu contraseña para proteger tu acceso.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="form-floating mb-3">
+                        <input type="password" id="txtPassActual" class="form-control" placeholder="Actual" style="border-radius:14px;background:#f8fafc;" />
+                        <label>Contraseña actual</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" id="txtPassNueva" class="form-control" placeholder="Nueva" style="border-radius:14px;background:#f8fafc;" />
+                        <label>Nueva contraseña</label>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input type="password" id="txtPassConfirmar" class="form-control" placeholder="Confirmar" style="border-radius:14px;background:#f8fafc;" />
+                        <label>Confirmar nueva contraseña</label>
+                    </div>
+
+                    <div class="alert alert-info border-0 rounded-4 small fw-bold">
+                        Usa mínimo 8 caracteres e incluye letras y números.
+                    </div>
+
+                    <div id="msgCambioPassword" class="small fw-bold mb-3" style="display:none;"></div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" id="btnCancelarCambioPassword" class="btn btn-light fw-bold rounded-4 px-4" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+
+                        <button type="button" class="btn btn-primary fw-bold rounded-4 px-4 flex-grow-1" onclick="guardarCambioPassword()">
+                            <i class="bi bi-check2-circle me-1"></i>Guardar contraseña
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalRecuperarPassword" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg login-modal-content">
+                <div class="login-modal-head">
+                    <div class="d-flex align-items-start justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="login-modal-icon">
+                                <i class="bi bi-envelope-check"></i>
+                            </div>
+
+                            <div>
+                                <h5 class="fw-bolder m-0">Recuperar contraseña</h5>
+                                <div class="small text-muted fw-semibold mt-1">
+                                    Si el correo está activo, enviaremos una contraseña temporal.
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-close mt-1" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+
+                <div class="modal-body p-4">
+                    <label class="login-label" for="txtRecuperarCorreo">
+                        <i class="bi bi-envelope"></i>
+                        Correo registrado
+                    </label>
+
+                    <div class="login-input-wrap mb-3">
+                        <i class="bi bi-person login-input-icon"></i>
+                        <input type="email"
+                               id="txtRecuperarCorreo"
+                               class="form-control login-input"
+                               placeholder="usuario@nsgroup.com.mx"
+                               autocomplete="email"
+                               inputmode="email" />
+                    </div>
+
+                    <button type="button" id="btnRecuperarPassword" class="login-submit" onclick="solicitarRecuperacionPassword()">
+                        <span id="icoRecuperarPassword"><i class="bi bi-send"></i></span>
+                        <span id="txtBtnRecuperarPassword">Enviar contraseña temporal</span>
+                    </button>
+
+                    <div id="msgRecuperarPassword" class="small fw-bold mt-3" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let usrSession = null;
+        let tareasCanvas = [];
+        let usuariosCat = [];
+        let modalBuilderIns = null;
+        let filtroBuilder = '';
+
+        const rutasSistema = {
+            login: ['/Usuarios/LoginJson', '/api/usuarios/login'],
+            clientes: ['/CatalogosOrdenes/Clientes', '/api/catalogos/clientes'],
+            proyectos: ['/CatalogosOrdenes/Proyectos', '/api/catalogos/proyectos'],
+            usuarios: ['/CatalogosOrdenes/Usuarios', '/Usuarios/Datos', '/api/usuarios'],
+            ordenes: ['/OrdenesFabricacion/Datos', '/api/ordenesfabricacion'],
+            sugerenciaIA: cliente => [
+                `/OrdenesFabricacion/SugerenciasIA?cliente=${encodeURIComponent(cliente)}`,
+                `/api/ordenesfabricacion/sugerencias-ia?cliente=${encodeURIComponent(cliente)}`
+            ],
+            plantillas: ruta => [
+                `/OrdenesFabricacion/Plantillas/${encodeURIComponent(ruta)}`,
+                `/api/ordenesfabricacion/plantillas/${encodeURIComponent(ruta)}`
+            ],
+            crearOrden: ['/OrdenesFabricacion/CrearDesdeJson', '/api/ordenesfabricacion']
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            prepararLoginPremium();
+
+            const session = localStorage.getItem('erp_session');
+
+            if (session) {
+                usrSession = JSON.parse(session);
+                mostrarApp();
+            } else {
+                document.getElementById('pantallaLogin').classList.add('activa');
+                setTimeout(() => document.getElementById('txtCorreo')?.focus(), 250);
+            }
+
+            modalBuilderIns = new bootstrap.Modal(document.getElementById('modalBuilderOF'));
+        });
+
+        function prepararLoginPremium() {
+            const correoRecordado = localStorage.getItem('erp_login_correo');
+            const txtCorreo = document.getElementById('txtCorreo');
+            const txtPass = document.getElementById('txtPass');
+            const chkRecordar = document.getElementById('chkRecordarCorreo');
+
+            if (correoRecordado && txtCorreo) {
+                txtCorreo.value = correoRecordado;
+                if (chkRecordar) chkRecordar.checked = true;
+            }
+
+            [txtCorreo, txtPass].forEach(input => {
+                input?.addEventListener('input', () => mostrarErrorLogin('', false));
+            });
+
+            txtPass?.addEventListener('keyup', event => {
+                const caps = event.getModifierState && event.getModifierState('CapsLock');
+                const msg = document.getElementById('msgCapsLock');
+                if (msg) msg.style.display = caps ? 'block' : 'none';
+            });
+        }
+
+        async function fetchPrimeroDisponible(urls, options = {}) {
+            let ultimoError = null;
+
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url, options);
+                    const data = await leerRespuestaSegura(res);
+
+                    if (res.ok) {
+                        return { res, data, url };
+                    }
+
+                    ultimoError = new Error(data.detalle || data.error || data.mensaje || `HTTP ${res.status} en ${url}`);
+                } catch (error) {
+                    ultimoError = error;
+                }
+            }
+
+            throw ultimoError || new Error('No se pudo conectar con el servidor.');
+        }
+
+        async function leerRespuestaSegura(res) {
+            const text = await res.text();
+
+            if (!text) return {};
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                return { mensaje: text.substring(0, 500) };
+            }
+        }
+
+        async function iniciarSesion(e) {
+            e.preventDefault();
+
+            const correo = document.getElementById('txtCorreo').value.trim();
+            const password = document.getElementById('txtPass').value.trim();
+
+            mostrarErrorLogin('', false);
+
+            if (!correo || !correo.includes('@@')) {
+                mostrarErrorLogin('Captura un correo corporativo válido.', true);
+                document.getElementById('txtCorreo')?.focus();
+                return;
+            }
+
+            if (!password) {
+                mostrarErrorLogin('Captura tu contraseña.', true);
+                document.getElementById('txtPass')?.focus();
+                return;
+            }
+
+            const payload = {
+                Correo: correo,
+                Password: password
+            };
+
+            setLoginLoading(true);
+
+            try {
+                const { data } = await fetchPrimeroDisponible(rutasSistema.login, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                usrSession = data;
+                localStorage.setItem('erp_session', JSON.stringify(usrSession));
+
+                if (document.getElementById('chkRecordarCorreo')?.checked) {
+                    localStorage.setItem('erp_login_correo', correo);
+                } else {
+                    localStorage.removeItem('erp_login_correo');
+                }
+
+                mostrarApp();
+            } catch (error) {
+                mostrarErrorLogin(error.message || 'Correo o contraseña incorrectos.', true);
+            } finally {
+                setLoginLoading(false);
+            }
+        }
+
+        function setLoginLoading(cargando) {
+            const btn = document.getElementById('btnLoginSubmit');
+            const icon = document.getElementById('loginSubmitIcon');
+            const text = document.getElementById('loginSubmitText');
+
+            if (!btn || !icon || !text) return;
+
+            btn.disabled = cargando;
+            icon.innerHTML = cargando
+                ? '<span class="spinner-border spinner-border-sm"></span>'
+                : '<i class="bi bi-box-arrow-in-right"></i>';
+            text.innerText = cargando ? 'Validando acceso...' : 'Entrar al ERP';
+        }
+
+        function mostrarErrorLogin(texto, visible) {
+            const box = document.getElementById('msgError');
+            const label = document.getElementById('msgErrorText');
+
+            if (!box || !label) return;
+
+            label.innerText = texto || 'Correo o contraseña incorrectos.';
+            box.style.display = visible ? 'flex' : 'none';
+        }
+
+        function alternarPasswordLogin() {
+            const input = document.getElementById('txtPass');
+            const icon = document.getElementById('icoTogglePass');
+
+            if (!input || !icon) return;
+
+            const visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            icon.className = visible ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
+
+        function cerrarSesion() {
+            const correoRecordado = localStorage.getItem('erp_login_correo');
+            localStorage.removeItem('erp_session');
+
+            if (correoRecordado) {
+                localStorage.setItem('erp_login_correo', correoRecordado);
+            }
+
+            window.location.href = '/OrdenesFabricacion/Index';
+        }
+
+        function mostrarApp() {
+            const nombre = usrSession.nombre || usrSession.Nombre || 'Usuario';
+            const departamento = usrSession.departamento || usrSession.Departamento || '';
+
+            document.getElementById('pantallaLogin').classList.remove('activa');
+            document.getElementById('pantallaApp').classList.add('activa');
+
+            document.getElementById('lblUsuarioNombre').innerText = nombre;
+            document.getElementById('lblUsuarioDepto').innerText = 'Dpto. ' + departamento;
+
+            aplicarPermisosMenu();
+
+            if (boolSesion('debeCambiarPassword', 'DebeCambiarPassword')) {
+                setTimeout(() => abrirCambioPassword(true), 350);
+            }
+
+            // Solo cargamos catálogos del wizard si el usuario puede crear OF.
+            // Así un usuario operativo no descarga clientes/proyectos/usuarios si no los necesita.
+            if (puedeCrearOF()) {
+                cargarCatalogos();
+            }
+        }
+
+        function aplicarPermisosMenu() {
+            ocultarElemento('menuDashboard');
+            ocultarElemento('menuHojasViajeras');
+            ocultarElemento('menuAdministracion');
+            ocultarElemento('btnMenuNuevaOF');
+
+            if (puedeVerTableroGlobal()) {
+                mostrarElemento('menuDashboard');
+            }
+
+            if (puedeVerHojasViajeras()) {
+                mostrarElemento('menuHojasViajeras');
+            }
+
+            if (puedeAdministrarSistema()) {
+                mostrarElemento('menuAdministracion');
+            }
+
+            if (puedeCrearOF()) {
+                mostrarElemento('btnMenuNuevaOF');
+            }
+        }
+
+        function puedeAdministrarSistema() {
+            return boolSesion('esSuperAdmin', 'EsSuperAdmin', 'puedeAdministrarSistema', 'PuedeAdministrarSistema') ||
+                rolSesionEs('SuperAdmin') ||
+                rolSesionEs('Administrador');
+        }
+
+        function puedeVerTableroGlobal() {
+            return puedeAdministrarSistema() ||
+                boolSesion('puedeVerTableroGlobal', 'PuedeVerTableroGlobal', 'puedeVerMetricas', 'PuedeVerMetricas') ||
+                rolSesionEs('Gerencia');
+        }
+
+        function puedeVerHojasViajeras() {
+            return puedeAdministrarSistema() ||
+                boolSesion('puedeVerHojasViajeras', 'PuedeVerHojasViajeras', 'puedeAltaOF', 'PuedeAltaOF', 'esJefeDepartamento', 'EsJefeDepartamento') ||
+                rolSesionEs('Gerencia') ||
+                rolSesionEs('JefeArea') ||
+                rolSesionEs('JefeÁrea');
+        }
+
+        function puedeCrearOF() {
+            return puedeAdministrarSistema() ||
+                boolSesion('puedeCrearOF', 'PuedeCrearOF', 'puedeAltaOF', 'PuedeAltaOF');
+        }
+
+        function rolSesionEs(valor) {
+            const rol = String(usrSession?.rol || usrSession?.Rol || '').trim().toLowerCase();
+            return rol === String(valor || '').trim().toLowerCase();
+        }
+
+        function boolSesion(...keys) {
+            for (const key of keys) {
+                if (!usrSession) continue;
+
+                const value = usrSession[key];
+
+                if (value === true) return true;
+                if (value === 'true') return true;
+                if (value === 1) return true;
+                if (value === '1') return true;
+            }
+
+            return false;
+        }
+
+        function mostrarElemento(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = '';
+        }
+
+        function ocultarElemento(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+
+        let modalCambioPasswordIns = null;
+        let modalRecuperarPasswordIns = null;
+        let cambioPasswordObligatorio = false;
+
+        function abrirCambioPassword(obligatorio) {
+            cambioPasswordObligatorio = !!obligatorio;
+
+            if (!modalCambioPasswordIns) {
+                modalCambioPasswordIns = new bootstrap.Modal(document.getElementById('modalCambioPassword'), {
+                    backdrop: obligatorio ? 'static' : true,
+                    keyboard: !obligatorio
+                });
+            }
+
+            document.getElementById('txtPassActual').value = '';
+            document.getElementById('txtPassNueva').value = '';
+            document.getElementById('txtPassConfirmar').value = '';
+            document.getElementById('msgCambioPassword').style.display = 'none';
+
+            document.getElementById('btnCancelarCambioPassword').style.display = obligatorio ? 'none' : '';
+
+            document.getElementById('msgCambioPasswordIntro').innerText = obligatorio
+                ? 'Debes cambiar tu contraseña antes de continuar.'
+                : 'Actualiza tu contraseña para proteger tu acceso.';
+
+            modalCambioPasswordIns.show();
+        }
+
+        async function guardarCambioPassword() {
+            const actual = document.getElementById('txtPassActual').value.trim();
+            const nueva = document.getElementById('txtPassNueva').value.trim();
+            const confirmar = document.getElementById('txtPassConfirmar').value.trim();
+
+            if (!actual || !nueva || !confirmar) {
+                mostrarMensajeCambioPassword('Completa todos los campos.', true);
+                return;
+            }
+
+            if (nueva !== confirmar) {
+                mostrarMensajeCambioPassword('La confirmación no coincide.', true);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/usuarios/cambiar-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        correo: usrSession.correo || usrSession.Correo,
+                        passwordActual: actual,
+                        passwordNueva: nueva
+                    })
+                });
+
+                const data = await leerRespuestaSegura(res);
+
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.mensaje || data.error || `HTTP ${res.status}`);
+                }
+
+                mostrarMensajeCambioPassword(data.mensaje || 'Contraseña actualizada.', false);
+
+                setTimeout(() => {
+                    localStorage.clear();
+                    window.location.href = '/OrdenesFabricacion/Index';
+                }, 900);
+            } catch (error) {
+                mostrarMensajeCambioPassword(error.message, true);
+            }
+        }
+
+        function mostrarMensajeCambioPassword(texto, esError) {
+            const el = document.getElementById('msgCambioPassword');
+
+            el.style.display = 'block';
+            el.className = esError
+                ? 'small fw-bold mb-3 text-danger'
+                : 'small fw-bold mb-3 text-success';
+
+            el.innerText = texto;
+        }
+
+        function abrirRecuperacionPassword() {
+            if (!modalRecuperarPasswordIns) {
+                modalRecuperarPasswordIns = new bootstrap.Modal(document.getElementById('modalRecuperarPassword'));
+            }
+
+            document.getElementById('txtRecuperarCorreo').value = document.getElementById('txtCorreo')?.value || '';
+            document.getElementById('msgRecuperarPassword').style.display = 'none';
+
+            modalRecuperarPasswordIns.show();
+        }
+
+        async function solicitarRecuperacionPassword() {
+            const correo = document.getElementById('txtRecuperarCorreo').value.trim();
+
+            if (!correo || !correo.includes('@@')) {
+                mostrarMensajeRecuperar('Captura un correo válido.', true);
+                return;
+            }
+
+            setRecuperarLoading(true);
+
+            try {
+                const res = await fetch('/api/usuarios/recuperar-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ correo })
+                });
+
+                const data = await leerRespuestaSegura(res);
+
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.mensaje || data.error || `HTTP ${res.status}`);
+                }
+
+                if (data.correoEnviado === false) {
+                    mostrarMensajeRecuperar(
+                        (data.mensaje || 'No se pudo enviar el correo.') +
+                        (data.errorCorreo ? ' Detalle: ' + data.errorCorreo : ''),
+                        true
+                    );
+                    return;
+                }
+
+                mostrarMensajeRecuperar(data.mensaje || 'Revisa tu correo.', false);
+            } catch (error) {
+                mostrarMensajeRecuperar(error.message, true);
+            } finally {
+                setRecuperarLoading(false);
+            }
+        }
+
+        function setRecuperarLoading(cargando) {
+            const btn = document.getElementById('btnRecuperarPassword');
+            const icon = document.getElementById('icoRecuperarPassword');
+            const text = document.getElementById('txtBtnRecuperarPassword');
+
+            if (!btn || !icon || !text) return;
+
+            btn.disabled = cargando;
+            icon.innerHTML = cargando
+                ? '<span class="spinner-border spinner-border-sm"></span>'
+                : '<i class="bi bi-send"></i>';
+            text.innerText = cargando ? 'Enviando...' : 'Enviar contraseña temporal';
+        }
+
+        function mostrarMensajeRecuperar(texto, esError) {
+            const el = document.getElementById('msgRecuperarPassword');
+
+            el.style.display = 'block';
+            el.className = esError
+                ? 'small fw-bold mt-3 text-danger'
+                : 'small fw-bold mt-3 text-success';
+
+            el.innerText = texto;
+        }
+
+        async function cargarCatalogos() {
+            try {
+                const [clientesRes, proyectosRes, usuariosRes] = await Promise.all([
+                    fetchPrimeroDisponible(rutasSistema.clientes, { headers: { 'Accept': 'application/json' } }),
+                    fetchPrimeroDisponible(rutasSistema.proyectos, { headers: { 'Accept': 'application/json' } }),
+                    fetchPrimeroDisponible(rutasSistema.usuarios, { headers: { 'Accept': 'application/json' } })
+                ]);
+
+                const clientes = normalizarListaCatalogo(clientesRes.data, 'clientes');
+                const proyectos = normalizarListaCatalogo(proyectosRes.data, 'proyectos');
+
+                usuariosCat = normalizarUsuarios(usuariosRes.data);
+
+                const wizCliente = document.getElementById('wizCliente');
+                const wizProyecto = document.getElementById('wizProyecto');
+
+                wizCliente.innerHTML = '<option value="">-- Seleccione --</option>' +
+                    clientes.map(c => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.nombre)}</option>`).join('');
+
+                wizProyecto.innerHTML = '<option value="">-- Seleccione --</option>' +
+                    proyectos.map(p => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.nombre)}</option>`).join('');
+            } catch (error) {
+                console.error('Error al cargar catálogos', error);
+                alert('No se pudieron cargar catálogos. Revisa clientes, proyectos o usuarios.');
+            }
+        }
+
+        function normalizarListaCatalogo(data, propiedad) {
+            let lista = data;
+
+            if (data && Array.isArray(data[propiedad])) lista = data[propiedad];
+            if (data && Array.isArray(data.items)) lista = data.items;
+            if (data && Array.isArray(data.data)) lista = data.data;
+
+            if (!Array.isArray(lista)) return [];
+
+            return lista.map(x => ({
+                id: x.id ?? x.Id ?? x.value ?? x.Value,
+                nombre: x.nombre ?? x.Nombre ?? x.text ?? x.Text ?? x.descripcion ?? x.Descripcion ?? 'Sin nombre',
+                clienteId: x.clienteId ?? x.ClienteId ?? null
+            })).filter(x => x.id !== null && x.id !== undefined);
+        }
+
+        function normalizarUsuarios(data) {
+            let lista = data;
+
+            if (data && Array.isArray(data.usuarios)) lista = data.usuarios;
+            if (data && Array.isArray(data.items)) lista = data.items;
+            if (data && Array.isArray(data.data)) lista = data.data;
+
+            if (!Array.isArray(lista)) return [];
+
+            return lista.map(u => ({
+                id: u.id ?? u.Id ?? null,
+                nombre: u.nombre ?? u.Nombre ?? 'Sin nombre',
+                correo: u.correo ?? u.Correo ?? '',
+                departamento: u.departamento ?? u.Departamento ?? '',
+                rol: u.rol ?? u.Rol ?? 'Usuario',
+                esActivo: u.esActivo ?? u.EsActivo ?? true,
+                esJefeDepartamento: u.esJefeDepartamento ?? u.EsJefeDepartamento ?? false,
+                recibeEscalamiento: u.recibeEscalamiento ?? u.RecibeEscalamiento ?? false
+            })).filter(u => u.correo && u.esActivo);
+        }
+
+        function iniciarWizard() {
+            document.getElementById('wizId').value = generarFolioOF();
+            document.getElementById('wizCliente').selectedIndex = 0;
+            document.getElementById('wizProyecto').selectedIndex = 0;
+            document.getElementById('wizProceso').value = 'NS Equipo';
+            document.getElementById('builder-paso1').classList.remove('d-none');
+            document.getElementById('builder-paso2').classList.add('d-none');
+            tareasCanvas = [];
+            filtroBuilder = '';
+            modalBuilderIns.show();
+        }
+
+        function generarFolioOF() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const h = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            const s = String(d.getSeconds()).padStart(2, '0');
+
+            return `OF-${y}${m}${day}-${h}${min}${s}`;
+        }
+
+        function volverPaso1() {
+            document.getElementById('builder-paso1').classList.remove('d-none');
+            document.getElementById('builder-paso2').classList.add('d-none');
+        }
+
+        async function consultarIA() {
+            const clienteSelect = document.getElementById('wizCliente');
+
+            if (clienteSelect.selectedIndex <= 0) return;
+
+            const clienteNombre = clienteSelect.options[clienteSelect.selectedIndex].text;
+            const caja = document.getElementById('cajaIA');
+            const txt = document.getElementById('txtIA');
+
+            caja.classList.remove('d-none');
+            txt.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Analizando historial...`;
+
+            try {
+                const { data } = await fetchPrimeroDisponible(rutasSistema.sugerenciaIA(clienteNombre), {
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                txt.innerHTML = data.mensaje || 'Sin sugerencia disponible.';
+
+                if (data.rutaSugerida) {
+                    document.getElementById('wizProceso').value = normalizarRuta(data.rutaSugerida);
+                }
+            } catch {
+                caja.classList.add('d-none');
+            }
+        }
+
+        async function cargarCanvasTareas() {
+            const folio = document.getElementById('wizId').value.trim();
+            const clienteVal = document.getElementById('wizCliente').value;
+            const proyectoVal = document.getElementById('wizProyecto').value;
+
+            if (!folio) return alert('El Folio es obligatorio.');
+            if (!clienteVal) return alert('Por favor seleccione un Cliente válido.');
+            if (!proyectoVal) return alert('Por favor seleccione un Proyecto válido.');
+
+            const rutaSeleccionada = normalizarRuta(document.getElementById('wizProceso').value);
+
+            try {
+                let plantillas = [];
+
+                if (rutaSeleccionada === 'Ambos') {
+                    const equipo = await cargarPlantillasRuta('NS Equipo');
+                    const fort = await cargarPlantillasRuta('NS Fort');
+
+                    plantillas = unirPlantillas(equipo, fort);
+                } else {
+                    plantillas = await cargarPlantillasRuta(rutaSeleccionada);
+                }
+
+                tareasCanvas = plantillas.map((p, index) => {
+                    const nombre = p.nombreTarea || p.NombreTarea || 'Sin tarea';
+                    const deptoOriginal = p.departamentoDefault || p.DepartamentoDefault || '';
+                    const rutaOrigen = p.ruta || p.Ruta || rutaSeleccionada;
+                    const deptoInteligente = predecirDepartamentoPorTarea(nombre, deptoOriginal, rutaOrigen);
+
+                    return {
+                        idVisual: 'T_' + Math.random().toString(36).substring(2, 9),
+                        plantillaId: p.id || p.Id || `TEMP_${index + 1}`,
+                        nombreTarea: nombre,
+                        departamentoDefault: deptoInteligente,
+                        duracionHoras: Number(p.duracionHoras || p.DuracionHoras || 1),
+                        dependeDe_ID: p.dependeDe_ID || p.DependeDe_ID || '',
+                        usuarioAsignado: p.responsableEmail || p.ResponsableEmail || '',
+                        requiereEvidencia: Boolean(p.requiereEvidencia || p.RequiereEvidencia || false),
+                        fase: p.fase || p.Fase || '',
+                        activa: true,
+                        rutaOrigen: rutaOrigen,
+                        predicho: false
+                    };
+                });
+
+                ordenarTareasCanvas();
+                aplicarPrediccionUsuariosATareas();
+                renderizarCanvas();
+
+                document.getElementById('builder-paso1').classList.add('d-none');
+                document.getElementById('builder-paso2').classList.remove('d-none');
+            } catch (error) {
+                alert('Error al cargar plantillas: ' + error.message);
+            }
+        }
+
+        async function cargarPlantillasRuta(ruta) {
+            const rutaNormalizada = normalizarRuta(ruta);
+
+            const { data } = await fetchPrimeroDisponible(rutasSistema.plantillas(rutaNormalizada), {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            return Array.isArray(data) ? data : [];
+        }
+
+        function unirPlantillas(equipo, fort) {
+            const salida = [];
+
+            equipo.forEach(p => {
+                salida.push({
+                    ...p,
+                    ruta: p.ruta || p.Ruta || 'NS Equipo'
+                });
+            });
+
+            fort.forEach(p => {
+                salida.push({
+                    ...p,
+                    ruta: p.ruta || p.Ruta || 'NS Fort'
+                });
+            });
+
+            return salida;
+        }
+
+        function ordenarTareasCanvas() {
+            const ordenRuta = ruta => {
+                const r = normalizarTexto(ruta);
+                if (r.includes('equipo')) return 1;
+                if (r.includes('fort') || r.includes('ford')) return 2;
+                return 9;
+            };
+
+            tareasCanvas.sort((a, b) => {
+                const rutaA = ordenRuta(a.rutaOrigen);
+                const rutaB = ordenRuta(b.rutaOrigen);
+
+                if (rutaA !== rutaB) return rutaA - rutaB;
+
+                const faseA = normalizarTexto(a.fase);
+                const faseB = normalizarTexto(b.fase);
+
+                if (faseA !== faseB) return faseA.localeCompare(faseB);
+
+                return normalizarTexto(a.departamentoDefault).localeCompare(normalizarTexto(b.departamentoDefault));
+            });
+        }
+
+        function normalizarRuta(ruta) {
+            const texto = normalizarTexto(ruta);
+
+            if (texto === 'ford' || texto === 'fort' || texto === 'nsford' || texto === 'nsfort') {
+                return 'NS Fort';
+            }
+
+            if (texto === 'nsequipo' || texto === 'equipo') {
+                return 'NS Equipo';
+            }
+
+            if (texto === 'ambos' || texto === 'mixto' || texto === 'flujomixto') {
+                return 'Ambos';
+            }
+
+            return ruta || 'NS Equipo';
+        }
+
+        function aplicarPrediccionUsuariosATareas() {
+            tareasCanvas.forEach(t => {
+                if (!t.usuarioAsignado) {
+                    const predicho = predecirUsuarioParaTarea(t);
+                    t.usuarioAsignado = predicho;
+                    t.predicho = Boolean(predicho);
+                }
+            });
+        }
+
+        function predecirUsuarioParaTarea(tarea) {
+            const deptoSugerido = predecirDepartamentoPorTarea(
+                tarea.nombreTarea,
+                tarea.departamentoDefault,
+                tarea.rutaOrigen
+            );
+
+            const candidatos = usuariosCat
+                .map(u => ({
+                    ...u,
+                    score: calcularScoreUsuario(tarea, u, deptoSugerido)
+                }))
+                .filter(u => u.score > 0)
+                .sort((a, b) => b.score - a.score || a.nombre.localeCompare(b.nombre));
+
+            if (!candidatos.length) return '';
+
+            return candidatos[0].correo;
+        }
+
+        function calcularScoreUsuario(tarea, usuario, deptoSugerido) {
+            const tareaTxt = normalizarTexto(tarea.nombreTarea);
+            const faseTxt = normalizarTexto(tarea.fase);
+            const deptoUsuario = normalizarTexto(usuario.departamento);
+            const rolUsuario = normalizarTexto(usuario.rol);
+            const correoUsuario = normalizarTexto(usuario.correo);
+            const nombreUsuario = normalizarTexto(usuario.nombre);
+            const deptoTarea = normalizarTexto(tarea.departamentoDefault);
+            const deptoInteligente = normalizarTexto(deptoSugerido);
+
+            let score = 0;
+
+            if (deptoTarea === 'proveedor' || deptoInteligente === 'proveedor') {
+                if (tareaTxt.includes('leadtime') || tareaTxt.includes('proveedor')) {
+                    if (deptoUsuario === 'compras') score += 70;
+                }
+
+                if (tareaTxt.includes('transito') || tareaTxt.includes('booking') || tareaTxt.includes('despacho') || tareaTxt.includes('flete')) {
+                    if (deptoUsuario === 'logistica') score += 70;
+                }
+
+                return score;
+            }
+
+            if (deptoUsuario === deptoTarea) score += 50;
+            if (deptoUsuario === deptoInteligente) score += 70;
+
+            if (tareaTxt.includes('factura') || tareaTxt.includes('cfdi') || tareaTxt.includes('contabilizar')) {
+                if (deptoUsuario === 'contaduria') score += 45;
+            }
+
+            if (tareaTxt.includes('pago') || tareaTxt.includes('anticipo') || tareaTxt.includes('tesoreria')) {
+                if (deptoUsuario === 'tesoreria') score += 45;
+            }
+
+            if (tareaTxt.includes('oc') || tareaTxt.includes('proveedor') || tareaTxt.includes('cotizar') || tareaTxt.includes('compra')) {
+                if (deptoUsuario === 'compras') score += 45;
+            }
+
+            if (tareaTxt.includes('stock') || tareaTxt.includes('recepcion') || tareaTxt.includes('surtido') || tareaTxt.includes('almacen')) {
+                if (deptoUsuario === 'almacen') score += 45;
+            }
+
+            if (tareaTxt.includes('embarque') || tareaTxt.includes('flete') || tareaTxt.includes('entrega')) {
+                if (deptoUsuario === 'logistica') score += 35;
+                if (deptoUsuario === 'almacen') score += 25;
+                if (deptoUsuario === 'comercial') score += 18;
+            }
+
+            if (tareaTxt.includes('cliente') || tareaTxt.includes('pedido') || tareaTxt.includes('validar') || tareaTxt.includes('confirmacion')) {
+                if (deptoUsuario === 'comercial') score += 40;
+            }
+
+            if (tareaTxt.includes('bom') || tareaTxt.includes('explosion') || tareaTxt.includes('produccion') || tareaTxt.includes('orden')) {
+                if (deptoUsuario === 'nsfort') score += 48;
+                if (deptoUsuario === 'manufactura') score += 42;
+            }
+
+            if (faseTxt.includes('produccion') && (deptoUsuario === 'nsfort' || deptoUsuario === 'manufactura')) score += 30;
+            if (usuario.esJefeDepartamento || rolUsuario.includes('jefe') || rolUsuario.includes('coordinador')) score += 8;
+            if (usuario.recibeEscalamiento) score += 3;
+            if (correoUsuario.includes(deptoInteligente) || nombreUsuario.includes(deptoInteligente)) score += 4;
+
+            return score;
+        }
+
+        function predecirDepartamentoPorTarea(nombreTarea, departamentoDefault, ruta) {
+            const tarea = normalizarTexto(nombreTarea);
+            const depto = normalizarTexto(departamentoDefault);
+            const rutaNorm = normalizarTexto(normalizarRuta(ruta));
+
+            if (depto === 'proveedor') return 'PROVEEDOR';
+            if (tarea.includes('leadtime')) return 'PROVEEDOR';
+            if (tarea.includes('booking') || tarea.includes('despacho')) return 'PROVEEDOR';
+
+            if (tarea.includes('factura') || tarea.includes('cfdi') || tarea.includes('contabilizar')) return 'Contaduria';
+            if (tarea.includes('pago') || tarea.includes('anticipo') || tarea.includes('tesoreria')) return 'TESORERÍA';
+            if (tarea.includes('oc') || tarea.includes('proveedor') || tarea.includes('cotizar') || tarea.includes('compra')) return 'Compras';
+            if (tarea.includes('stock') || tarea.includes('recepcion') || tarea.includes('surtido') || tarea.includes('almacen')) return 'Almacen';
+            if (tarea.includes('flete') || tarea.includes('embarque')) return 'Logistica';
+            if (tarea.includes('cliente') || tarea.includes('pedido') || tarea.includes('validar') || tarea.includes('confirmacion')) return 'Comercial';
+
+            if (
+                rutaNorm.includes('nsfort') ||
+                tarea.includes('bom') ||
+                tarea.includes('explosion') ||
+                tarea.includes('produccion') ||
+                tarea.includes('orden')
+            ) {
+                if (tarea.includes('bom') || tarea.includes('produccion') || tarea.includes('orden')) {
+                    return 'NS FORT';
+                }
+            }
+
+            if (depto === 'controlpresupuestal') return 'ControlPresupuestal';
+            if (depto === 'contaduria') return 'Contaduria';
+            if (depto === 'tesoreria') return 'TESORERÍA';
+            if (depto === 'logistica') return 'Logistica';
+            if (depto === 'almacen') return 'Almacen';
+            if (depto === 'nsfort' || depto === 'ford' || depto === 'fort') return 'NS FORT';
+
+            return departamentoDefault || 'TI';
+        }
+
+        function renderizarCanvas() {
+            const container = document.getElementById('canvas-deptos');
+            const resumen = calcularResumenBuilder();
+            const tareasFiltradas = obtenerTareasFiltradas();
+
+            const rutasMap = {};
+
+            tareasFiltradas.forEach(t => {
+                const ruta = normalizarRuta(t.rutaOrigen || 'Sin ruta');
+                const depto = t.departamentoDefault || 'Sin Departamento';
+
+                if (!rutasMap[ruta]) rutasMap[ruta] = {};
+                if (!rutasMap[ruta][depto]) rutasMap[ruta][depto] = [];
+
+                rutasMap[ruta][depto].push(t);
+            });
+
+            let html = `
+                <div class="builder-summary-grid">
+                    <div class="builder-kpi">
+                        <div class="builder-kpi-value">${resumen.total}</div>
+                        <div class="builder-kpi-label">Tareas totales</div>
+                    </div>
+
+                    <div class="builder-kpi">
+                        <div class="builder-kpi-value">${resumen.activas}</div>
+                        <div class="builder-kpi-label">Tareas activas</div>
+                    </div>
+
+                    <div class="builder-kpi">
+                        <div class="builder-kpi-value">${resumen.horas}</div>
+                        <div class="builder-kpi-label">Horas programadas</div>
+                    </div>
+
+                    <div class="builder-kpi">
+                        <div class="builder-kpi-value">${resumen.areas}</div>
+                        <div class="builder-kpi-label">Áreas involucradas</div>
+                    </div>
+                </div>
+
+                <div class="builder-toolbar">
+                    <input class="builder-search"
+                           value="${escapeAttr(filtroBuilder)}"
+                           placeholder="Buscar tarea, área, responsable, fase..."
+                           oninput="cambiarFiltroBuilder(this.value)" />
+
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-light border fw-bold" onclick="abrirCerrarGrupos(true)">
+                            <i class="bi bi-arrows-expand me-1"></i>Expandir
+                        </button>
+
+                        <button type="button" class="btn btn-sm btn-light border fw-bold" onclick="abrirCerrarGrupos(false)">
+                            <i class="bi bi-arrows-collapse me-1"></i>Contraer
+                        </button>
+
+                        <button type="button" class="btn btn-sm btn-primary fw-bold" onclick="agregarTareaCustom('TI')">
+                            <i class="bi bi-plus-lg me-1"></i>Tarea manual
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const rutasOrdenadas = Object.keys(rutasMap).sort((a, b) => {
+                const orden = r => normalizarTexto(r).includes('equipo') ? 1 : normalizarTexto(r).includes('fort') ? 2 : 9;
+                return orden(a) - orden(b);
+            });
+
+            if (!rutasOrdenadas.length) {
+                html += `
+                    <div class="card p-5 text-center border-0 shadow-sm">
+                        <i class="bi bi-search fs-1 text-muted mb-2"></i>
+                        <div class="fw-bold text-muted">No hay tareas con ese filtro.</div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+                return;
+            }
+
+            rutasOrdenadas.forEach(ruta => {
+                const deptos = rutasMap[ruta];
+                const rutaClass = normalizarTexto(ruta).includes('fort') ? 'fort' : normalizarTexto(ruta).includes('ambos') ? 'mixto' : '';
+
+                Object.keys(deptos).sort().forEach(deptoNombre => {
+                    const tareasDepto = deptos[deptoNombre];
+
+                    html += `
+                        <details class="depto-group" open>
+                            <summary>
+                                <div class="depto-header">
+                                    <div class="depto-title">
+                                        <i class="bi bi-building text-muted"></i>
+                                        <span>${escapeHtml(deptoNombre)}</span>
+                                        <span class="route-pill ${rutaClass}">${escapeHtml(ruta)}</span>
+                                        <span class="small text-muted fw-bold">${tareasDepto.length} tarea(s)</span>
+                                    </div>
+
+                                    <button class="btn btn-sm btn-light border fw-bold text-primary"
+                                            type="button"
+                                            data-depto="${escapeAttr(deptoNombre)}"
+                                            onclick="event.preventDefault(); agregarTareaCustom(this.dataset.depto);">
+                                        <i class="bi bi-plus-lg"></i> Tarea Extra
+                                    </button>
+                                </div>
+                            </summary>
+                            <div>
+                    `;
+
+                    tareasDepto.forEach(t => {
+                        html += renderTareaRow(t, deptoNombre);
+                    });
+
+                    html += `
+                            </div>
+                        </details>
+                    `;
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderTareaRow(t, deptoNombre) {
+            const claseFila = t.activa ? '' : 'task-disabled';
+            const chk = t.activa ? 'checked' : '';
+            const usuariosSugeridos = obtenerUsuariosSugeridosParaTarea(t, deptoNombre);
+
+            if (!t.usuarioAsignado) {
+                const predicho = predecirUsuarioParaTarea(t);
+                t.usuarioAsignado = predicho;
+                t.predicho = Boolean(predicho);
+            }
+
+            const opcionesUsr = usuariosSugeridos.map(u => {
+                const seleccionado = u.correo === t.usuarioAsignado ? 'selected' : '';
+                const etiqueta = u.esPredicho ? '✨ ' : '';
+                const nombreCorto = String(u.nombre || '').split(' ')[0] || u.correo;
+
+                return `<option value="${escapeAttr(u.correo)}" ${seleccionado}>${etiqueta}${escapeHtml(nombreCorto)} · ${escapeHtml(u.departamento)}</option>`;
+            }).join('');
+
+            let defaultOption = `<option value="">Todo el área / sin responsable fijo</option>`;
+
+            if (normalizarTexto(t.departamentoDefault) === 'proveedor') {
+                defaultOption = `<option value="">Proveedor externo / seguimiento interno</option>`;
+            }
+
+            return `
+                <div class="task-row ${claseFila}">
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5"
+                               type="checkbox"
+                               ${chk}
+                               onchange="toggleTarea('${t.idVisual}', this.checked)">
+                    </div>
+
+                    <div>
+                        <input type="text"
+                               class="task-name-input"
+                               value="${escapeAttr(t.nombreTarea)}"
+                               onchange="updateNombre('${t.idVisual}', this.value)"
+                               ${t.activa ? '' : 'disabled'}>
+
+                        <div class="small text-muted mt-1">
+                            ${escapeHtml(t.fase || 'Sin fase')} · ${escapeHtml(t.rutaOrigen || '')}
+                            ${t.requiereEvidencia ? ' · Requiere evidencia' : ''}
+                        </div>
+
+                        <div class="tag-neurona ${normalizarTexto(t.rutaOrigen).includes('fort') ? 'tag-fort' : ''} ${!t.usuarioAsignado ? 'tag-warning' : ''}">
+                            <i class="bi bi-cpu"></i>
+                            ${t.usuarioAsignado ? 'Responsable sugerido por neurona' : 'Requiere asignación manual'}
+                        </div>
+                    </div>
+
+                    <div>
+                        <select class="area-select"
+                                onchange="updateDepartamento('${t.idVisual}', this.value)"
+                                ${t.activa ? '' : 'disabled'}>
+                            ${opcionesDepartamento(t.departamentoDefault)}
+                        </select>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-clock text-muted small"></i>
+                        <input type="number"
+                               class="time-input"
+                               value="${escapeAttr(t.duracionHoras)}"
+                               onchange="updateTiempo('${t.idVisual}', this.value)"
+                               ${t.activa ? '' : 'disabled'}>
+                        <span class="small fw-bold text-muted">hrs</span>
+                    </div>
+
+                    <div>
+                        <select class="user-select"
+                                onchange="updateUsuario('${t.idVisual}', this.value)"
+                                ${t.activa ? '' : 'disabled'}>
+                            ${defaultOption}
+                            ${opcionesUsr}
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calcularResumenBuilder() {
+            const activas = tareasCanvas.filter(t => t.activa);
+            const horas = activas.reduce((acc, t) => acc + (parseFloat(t.duracionHoras) || 0), 0);
+            const areas = new Set(activas.map(t => normalizarTexto(t.departamentoDefault))).size;
+
+            return {
+                total: tareasCanvas.length,
+                activas: activas.length,
+                horas: Math.round(horas * 10) / 10,
+                areas
+            };
+        }
+
+        function obtenerTareasFiltradas() {
+            const filtro = normalizarTexto(filtroBuilder);
+
+            if (!filtro) return tareasCanvas;
+
+            return tareasCanvas.filter(t => {
+                const texto = normalizarTexto(`${t.nombreTarea} ${t.departamentoDefault} ${t.fase} ${t.rutaOrigen} ${t.usuarioAsignado}`);
+                return texto.includes(filtro);
+            });
+        }
+
+        function cambiarFiltroBuilder(valor) {
+            filtroBuilder = valor;
+            renderizarCanvas();
+        }
+
+        function abrirCerrarGrupos(abiertos) {
+            document.querySelectorAll('#canvas-deptos details').forEach(d => {
+                d.open = abiertos;
+            });
+        }
+
+        function opcionesDepartamento(valorActual) {
+            const departamentos = [
+                'TI',
+                'Comercial',
+                'Almacen',
+                'Compras',
+                'Contaduria',
+                'ControlPresupuestal',
+                'Logistica',
+                'Manufactura',
+                'NS FORT',
+                'PROVEEDOR',
+                'TESORERÍA'
+            ];
+
+            return departamentos.map(d =>
+                `<option value="${escapeAttr(d)}" ${normalizarTexto(d) === normalizarTexto(valorActual) ? 'selected' : ''}>${escapeHtml(d)}</option>`
+            ).join('');
+        }
+
+        function obtenerUsuariosSugeridosParaTarea(tarea, deptoNombre) {
+            const deptoSugerido = predecirDepartamentoPorTarea(
+                tarea.nombreTarea,
+                tarea.departamentoDefault,
+                tarea.rutaOrigen
+            );
+
+            const deptoBase = normalizarTexto(deptoNombre);
+            const deptoInteligente = normalizarTexto(deptoSugerido);
+
+            const usuarios = usuariosCat
+                .map(u => ({
+                    ...u,
+                    score: calcularScoreUsuario(tarea, u, deptoSugerido)
+                }))
+                .filter(u =>
+                    normalizarTexto(u.departamento) === deptoBase ||
+                    normalizarTexto(u.departamento) === deptoInteligente ||
+                    u.score > 0
+                )
+                .sort((a, b) => b.score - a.score || a.nombre.localeCompare(b.nombre))
+                .slice(0, 12);
+
+            if (usuarios.length) {
+                const mejorCorreo = usuarios[0].correo;
+
+                return usuarios.map(u => ({
+                    ...u,
+                    esPredicho: u.correo === mejorCorreo
+                }));
+            }
+
+            return [];
+        }
+
+        function toggleTarea(idVisual, isActive) {
+            const t = tareasCanvas.find(x => x.idVisual === idVisual);
+
+            if (t) {
+                t.activa = isActive;
+                renderizarCanvas();
+            }
+        }
+
+        function updateNombre(idVisual, val) {
+            const t = tareasCanvas.find(x => x.idVisual === idVisual);
+
+            if (t) {
+                t.nombreTarea = val;
+                t.departamentoDefault = predecirDepartamentoPorTarea(
+                    t.nombreTarea,
+                    t.departamentoDefault,
+                    t.rutaOrigen
+                );
+                t.usuarioAsignado = predecirUsuarioParaTarea(t);
+                t.predicho = Boolean(t.usuarioAsignado);
+                renderizarCanvas();
+            }
+        }
+
+        function updateDepartamento(idVisual, val) {
+            const t = tareasCanvas.find(x => x.idVisual === idVisual);
+
+            if (t) {
+                t.departamentoDefault = val;
+                t.usuarioAsignado = predecirUsuarioParaTarea(t);
+                t.predicho = Boolean(t.usuarioAsignado);
+                renderizarCanvas();
+            }
+        }
+
+        function updateTiempo(idVisual, val) {
+            const t = tareasCanvas.find(x => x.idVisual === idVisual);
+
+            if (t) {
+                t.duracionHoras = parseFloat(val) || 1;
+            }
+        }
+
+        function updateUsuario(idVisual, val) {
+            const t = tareasCanvas.find(x => x.idVisual === idVisual);
+
+            if (t) {
+                t.usuarioAsignado = val;
+                t.predicho = false;
+            }
+        }
+
+        function agregarTareaCustom(deptoNombre) {
+            const ruta = document.getElementById('wizProceso').value || 'NS Equipo';
+
+            tareasCanvas.push({
+                idVisual: 'TC_' + Math.random().toString(36).substring(2, 9),
+                plantillaId: 'CUSTOM',
+                nombreTarea: 'Nueva Tarea',
+                departamentoDefault: deptoNombre || 'TI',
+                duracionHoras: 24,
+                dependeDe_ID: null,
+                usuarioAsignado: '',
+                requiereEvidencia: false,
+                fase: 'TAREAS EXTRA',
+                rutaOrigen: normalizarRuta(ruta),
+                activa: true,
+                predicho: false
+            });
+
+            aplicarPrediccionUsuariosATareas();
+            renderizarCanvas();
+        }
+
+        async function desplegarOrdenFinal() {
+            const activas = tareasCanvas.filter(t => t.activa);
+
+            if (activas.length === 0) {
+                return alert('No puedes crear una orden sin tareas.');
+            }
+
+            activas.forEach(t => {
+                let actualDep = t.dependeDe_ID;
+
+                while (actualDep && actualDep !== 'CUSTOM' && !activas.find(x => x.plantillaId === actualDep)) {
+                    const tareaSaltada = tareasCanvas.find(x => x.plantillaId === actualDep);
+                    actualDep = tareaSaltada ? tareaSaltada.dependeDe_ID : null;
+                }
+
+                t.dependeReal = actualDep;
+            });
+
+            const payloadTareas = activas.map(t => ({
+                plantillaId: t.plantillaId,
+                nombreTarea: t.nombreTarea,
+                departamento: t.departamentoDefault,
+                usuarioAsignado: t.usuarioAsignado || '',
+                duracionHoras: parseFloat(t.duracionHoras) || 1,
+                dependeDe_ID: t.dependeReal || '',
+                requiereEvidencia: Boolean(t.requiereEvidencia),
+                fase: t.fase || ''
+            }));
+
+            const payload = {
+                id: document.getElementById('wizId').value.trim(),
+                clienteId: parseInt(document.getElementById('wizCliente').value),
+                proyectoId: parseInt(document.getElementById('wizProyecto').value),
+                tipoProceso: normalizarRuta(document.getElementById('wizProceso').value),
+                departamentoOrigen: usrSession.departamento || usrSession.Departamento || 'TI',
+                tareas: payloadTareas
+            };
+
+            try {
+                await fetchPrimeroDisponible(rutasSistema.crearOrden, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (typeof modalBuilderIns !== 'undefined') {
+                    modalBuilderIns.hide();
+                }
+
+                window.location.href = '/OrdenesFabricacion/Index';
+            } catch (error) {
+                alert('Fallo al guardar en Base de Datos: ' + error.message);
+            }
+        }
+
+        function normalizarTexto(txt) {
+            return String(txt || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function escapeAttr(value) {
+            return escapeHtml(value);
+        }
+    </script>
+
+    <script src="~/js/ns-autofill-guard.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

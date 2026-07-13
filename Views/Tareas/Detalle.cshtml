@@ -1,0 +1,751 @@
+﻿@{
+    ViewData["Title"] = "Detalle de Tarea";
+    ViewData["ActiveMenu"] = "MisTareas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var tareaId = ViewBag.TareaId;
+}
+
+<style>
+    .detail-shell {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .detail-hero {
+        border-radius: 30px;
+        color: white;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 86% 8%, rgba(34, 211, 238, .26), transparent 28%), radial-gradient(circle at 12% 14%, rgba(129, 140, 248, .24), transparent 32%), linear-gradient(135deg, #0f172a 0%, #172554 52%, #164e63 100%);
+        box-shadow: 0 20px 54px rgba(15, 23, 42, .22);
+    }
+
+        .detail-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+            background-size: 34px 34px;
+            animation: gridMove 18s linear infinite;
+            opacity: .35;
+        }
+
+    @@keyframes gridMove {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 34px 34px;
+        }
+    }
+
+    .detail-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #dbeafe;
+        font-size: .73rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .08em;
+    }
+
+    .detail-title {
+        font-weight: 950;
+        letter-spacing: -1.2px;
+    }
+
+    .glass-card,
+    .panel {
+        background: rgba(255,255,255,.93);
+        border: 1px solid rgba(226,232,240,.95);
+        box-shadow: 0 16px 40px rgba(15,23,42,.07);
+        backdrop-filter: blur(14px);
+        border-radius: 26px;
+    }
+
+    .metric-card {
+        padding: 20px;
+        min-height: 128px;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        line-height: 1;
+        font-weight: 950;
+        color: #0f172a;
+    }
+
+    .metric-label {
+        color: #64748b;
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-weight: 950;
+    }
+
+    .panel {
+        overflow: hidden;
+    }
+
+    .panel-head {
+        padding: 19px 22px;
+        border-bottom: 1px solid #e2e8f0;
+        background: rgba(248,250,252,.74);
+    }
+
+    .panel-title {
+        font-weight: 950;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .panel-body-custom {
+        padding: 20px;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: .72rem;
+        font-weight: 950;
+        background: #f1f5f9;
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .pill-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .pill-red {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .pill-yellow {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .pill-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .pill-indigo {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .pill-gray {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .progress-soft {
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+        .progress-soft > div {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            border-radius: 999px;
+        }
+
+    .risk-bar {
+        height: 10px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        overflow: hidden;
+    }
+
+        .risk-bar > div {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #22c55e, #f59e0b, #dc2626);
+        }
+
+    .timeline {
+        position: relative;
+        padding-left: 28px;
+    }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 10px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 18px;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -27px;
+        top: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: .72rem;
+        background: #2563eb;
+        box-shadow: 0 0 0 5px #eef3f9;
+    }
+
+        .timeline-dot.success {
+            background: #16a34a;
+        }
+
+        .timeline-dot.danger {
+            background: #dc2626;
+        }
+
+        .timeline-dot.warning {
+            background: #f59e0b;
+        }
+
+    .timeline-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 14px;
+        background: #ffffff;
+    }
+
+    .flow-step {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 14px;
+        margin-bottom: 10px;
+        background: white;
+    }
+
+        .flow-step.actual {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+
+    .flow-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 14px;
+        background: #e0e7ff;
+        color: #3730a3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 950;
+    }
+
+    .brain-box {
+        border-radius: 22px;
+        color: white;
+        padding: 18px;
+        background: radial-gradient(circle at top right, rgba(236,72,153,.30), transparent 30%), linear-gradient(135deg, #25316d 0%, #12213f 58%, #0f172a 100%);
+    }
+
+    .dependency-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 14px;
+        background: #ffffff;
+    }
+
+    .empty-state {
+        padding: 36px 16px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .btn-soft {
+        border: 0;
+        border-radius: 15px;
+        background: white;
+        color: #0f172a;
+        padding: 11px 15px;
+        font-weight: 950;
+        box-shadow: 0 14px 28px rgba(255,255,255,.12);
+        text-decoration: none;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+    }
+</style>
+
+<div class="detail-shell">
+    <div class="detail-hero mb-4">
+        <div class="detail-hero-content">
+            <div class="d-flex justify-content-between align-items-xl-end gap-3 flex-column flex-xl-row">
+                <div>
+                    <span class="hero-chip">
+                        <i class="bi bi-clock-history"></i>
+                        Auditoría operativa
+                    </span>
+
+                    <h1 class="detail-title display-6 mt-3 mb-2" id="tituloTarea">
+                        Cargando tarea...
+                    </h1>
+
+                    <p class="mb-0 text-white-50" id="subtituloTarea">
+                        Consultando información de la tarea.
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/MisTareas" class="btn-soft">
+                        <i class="bi bi-arrow-left"></i>
+                        Mi Bandeja
+                    </a>
+
+                    <button type="button" class="btn-soft" onclick="cargarDetalle()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Actualizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="glass-card metric-card">
+                <div class="metric-value" id="metProgramado">0 h</div>
+                <div class="metric-label mt-2">Tiempo programado</div>
+                <div class="small text-muted mt-3">Horas asignadas al área.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="glass-card metric-card">
+                <div class="metric-value" id="metReal">0 h</div>
+                <div class="metric-label mt-2">Tiempo real</div>
+                <div class="small text-muted mt-3">Horas consumidas o cerradas.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="glass-card metric-card">
+                <div class="metric-value" id="metRetraso">0 h</div>
+                <div class="metric-label mt-2">Retraso</div>
+                <div class="small text-muted mt-3">Tiempo fuera de compromiso.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="glass-card metric-card">
+                <div class="metric-value" id="metRiesgo">0%</div>
+                <div class="metric-label mt-2">Riesgo</div>
+                <div class="risk-bar mt-3">
+                    <div id="barraRiesgo" style="width:4%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="panel mb-4">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-card-checklist text-primary me-2"></i>
+                        Información de la tarea
+                    </h5>
+                </div>
+
+                <div class="panel-body-custom" id="infoTarea">
+                    <div class="empty-state">Cargando información...</div>
+                </div>
+            </div>
+
+            <div class="panel mb-4">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-clock-history text-primary me-2"></i>
+                        Timeline / Bitácora
+                    </h5>
+                </div>
+
+                <div class="panel-body-custom">
+                    <div class="timeline" id="timeline">
+                        <div class="empty-state">Cargando timeline...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-diagram-3 text-primary me-2"></i>
+                        Flujo completo de la OF
+                    </h5>
+                </div>
+
+                <div class="panel-body-custom" id="flujoOrden">
+                    <div class="empty-state">Cargando flujo...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="brain-box mb-4">
+                <div class="d-flex gap-3 align-items-center mb-3">
+                    <div class="rounded-4 d-inline-flex align-items-center justify-content-center" style="width:54px;height:54px;background:rgba(255,255,255,.12);">
+                        <i class="bi bi-cpu-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-black mb-1">Neurona de tarea</h5>
+                        <div class="small text-white-50">Diagnóstico y recomendación.</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-white-50 fw-bold text-uppercase mb-1">Diagnóstico</div>
+                    <div class="fw-semibold" id="diagnostico">Cargando...</div>
+                </div>
+
+                <div>
+                    <div class="small text-white-50 fw-bold text-uppercase mb-1">Recomendación</div>
+                    <div class="fw-semibold" id="recomendacion">Cargando...</div>
+                </div>
+            </div>
+
+            <div class="panel mb-4">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-link-45deg text-primary me-2"></i>
+                        Dependencias
+                    </h5>
+                </div>
+
+                <div class="panel-body-custom" id="dependencias">
+                    <div class="empty-state">Cargando dependencias...</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h5 class="panel-title">
+                        <i class="bi bi-clipboard-data text-primary me-2"></i>
+                        Orden / OF
+                    </h5>
+                </div>
+
+                <div class="panel-body-custom" id="infoOrden">
+                    <div class="empty-state">Cargando orden...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const tareaId = @tareaId;
+
+        document.addEventListener('DOMContentLoaded', cargarDetalle);
+
+        async function cargarDetalle() {
+            try {
+                const res = await fetch(`/Tareas/DetalleDatos/${tareaId}`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.mensaje || data.detalle || `HTTP ${res.status}`);
+                }
+
+                renderDetalle(data);
+
+            } catch (error) {
+                document.getElementById('tituloTarea').innerText = 'No se pudo cargar la tarea';
+                document.getElementById('subtituloTarea').innerText = error.message;
+            }
+        }
+
+        function renderDetalle(data) {
+            const t = data.tarea;
+            const o = data.orden;
+
+            document.getElementById('tituloTarea').innerText = t.nombreTarea;
+            document.getElementById('subtituloTarea').innerText =
+                `OF ${t.ordenFabricacionId} · ${o.cliente} · ${t.departamento}`;
+
+            document.getElementById('metProgramado').innerText = fmtHoras(t.programadoHoras);
+            document.getElementById('metReal').innerText = fmtHoras(t.realHoras);
+            document.getElementById('metRetraso').innerText = fmtHoras(t.retrasoHoras);
+            document.getElementById('metRiesgo').innerText = `${Number(t.riesgo || 0).toFixed(1)}%`;
+            document.getElementById('barraRiesgo').style.width = `${Math.max(4, Math.min(100, Number(t.riesgo || 0)))}%`;
+
+            document.getElementById('diagnostico').innerText = t.diagnostico;
+            document.getElementById('recomendacion').innerText = t.recomendacion;
+
+            renderInfoTarea(t);
+            renderOrden(o);
+            renderDependencias(data.dependencia);
+            renderTimeline(data.eventos || []);
+            renderFlujo(data.flujoOrden || []);
+        }
+
+        function renderInfoTarea(t) {
+            document.getElementById('infoTarea').innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold text-uppercase">Estatus</div>
+                        <div class="mt-1">
+                            <span class="pill ${claseEstatus(t.estatus)}">${t.estatus}</span>
+                            <span class="pill ${claseRiesgo(t.nivelRiesgo)}">${t.nivelRiesgo}</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold text-uppercase">Responsable</div>
+                        <div class="fw-bold">${t.usuarioAsignado}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold text-uppercase">Área / fase</div>
+                        <div class="fw-bold">${t.departamento}</div>
+                        <div class="small text-muted">${t.fase}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold text-uppercase">Fechas</div>
+                        <div class="small">Asignación: <b>${fmtFecha(t.fechaAsignacion)}</b></div>
+                        <div class="small">Vence: <b>${fmtFecha(t.fechaPlaneada)}</b></div>
+                        <div class="small">Inicio real: <b>${fmtFecha(t.fechaInicioReal)}</b></div>
+                        <div class="small">Completada: <b>${fmtFecha(t.fechaCompletada)}</b></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold text-uppercase">Evidencia</div>
+                        ${t.tieneEvidencia
+                            ? `<a href="${t.rutaEvidencia}" target="_blank" class="pill pill-green text-decoration-none"><i class="bi bi-paperclip"></i>Ver evidencia</a>`
+                            : `<span class="pill ${t.requiereEvidencia ? 'pill-red' : 'pill-gray'}">${t.requiereEvidencia ? 'Requiere evidencia' : 'No requiere evidencia'}</span>`
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="small text-muted fw-bold text-uppercase">Notificaciones</div>
+                        <div class="fw-bold">${t.vecesNotificado} aviso(s) · Nivel ${t.nivelEscalamiento}</div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="small text-muted fw-bold text-uppercase">Motivo de retraso</div>
+                        <div class="fw-semibold">${t.motivoRetraso || 'Sin motivo registrado'}</div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="small text-muted fw-bold text-uppercase">Comentario de cierre</div>
+                        <div class="fw-semibold">${t.comentarioCierre || 'Sin comentario de cierre'}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOrden(o) {
+            document.getElementById('infoOrden').innerHTML = `
+                <div class="mb-3">
+                    <div class="small text-muted fw-bold text-uppercase">Cliente</div>
+                    <div class="fw-black">${o.cliente}</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted fw-bold text-uppercase">Proyecto</div>
+                    <div class="fw-semibold">${o.proyecto}</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted fw-bold text-uppercase">Tipo / origen</div>
+                    <div>${o.tipoProceso} · ${o.departamentoOrigen}</div>
+                </div>
+
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small fw-bold mb-1">
+                        <span>Avance OF</span>
+                        <span>${o.avance}%</span>
+                    </div>
+                    <div class="progress-soft">
+                        <div style="width:${Math.max(2, Math.min(100, Number(o.avance || 0)))}%"></div>
+                    </div>
+                </div>
+
+                <div class="small text-muted">
+                    ${o.tareasCompletadas}/${o.totalTareas} tareas completadas.
+                </div>
+            `;
+        }
+
+        function renderDependencias(dep) {
+            const anterior = dep?.anterior;
+            const siguiente = dep?.siguiente;
+
+            document.getElementById('dependencias').innerHTML = `
+                <div class="dependency-card mb-3">
+                    <div class="small text-muted fw-bold text-uppercase mb-1">Anterior</div>
+                    ${anterior
+                        ? renderDep(anterior)
+                        : `<div class="text-muted">Esta es la primera tarea del flujo.</div>`
+                    }
+                </div>
+
+                <div class="dependency-card">
+                    <div class="small text-muted fw-bold text-uppercase mb-1">Siguiente</div>
+                    ${siguiente
+                        ? renderDep(siguiente)
+                        : `<div class="text-muted">Esta es la última tarea del flujo.</div>`
+                    }
+                </div>
+            `;
+        }
+
+        function renderDep(t) {
+            return `
+                <div class="fw-black">${t.nombreTarea}</div>
+                <div class="small text-muted mb-2">${t.departamento} · vence ${fmtFecha(t.fechaPlaneada)}</div>
+                <span class="pill ${claseEstatus(t.estatus)}">${t.estatus}</span>
+                <a href="/Tareas/Detalle/${t.id}" class="pill pill-blue text-decoration-none">
+                    Ver detalle
+                </a>
+            `;
+        }
+
+        function renderTimeline(eventos) {
+            const cont = document.getElementById('timeline');
+
+            if (!eventos.length) {
+                cont.innerHTML = `<div class="empty-state">Sin eventos registrados.</div>`;
+                return;
+            }
+
+            cont.innerHTML = eventos.map(e => `
+                <div class="timeline-item">
+                    <div class="timeline-dot ${e.nivel || 'info'}">
+                        <i class="bi ${e.icono || 'bi-circle-fill'}"></i>
+                    </div>
+
+                    <div class="timeline-card">
+                        <div class="d-flex justify-content-between gap-2 flex-wrap">
+                            <div class="fw-black">${e.titulo}</div>
+                            <div class="small text-muted">${fmtFecha(e.fecha)}</div>
+                        </div>
+
+                        <div class="mt-1">${e.descripcion || ''}</div>
+
+                        ${e.rutaArchivo
+                            ? `<a href="${e.rutaArchivo}" target="_blank" class="pill pill-green text-decoration-none mt-2"><i class="bi bi-paperclip"></i>Ver archivo</a>`
+                            : ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFlujo(flujo) {
+            const cont = document.getElementById('flujoOrden');
+
+            if (!flujo.length) {
+                cont.innerHTML = `<div class="empty-state">Sin flujo registrado.</div>`;
+                return;
+            }
+
+            cont.innerHTML = flujo.map(t => `
+                <div class="flow-step ${t.esActual ? 'actual' : ''}">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="flow-num">${t.numero}</div>
+
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap">
+                                <div>
+                                    <div class="fw-black">${t.nombreTarea}</div>
+                                    <div class="small text-muted">${t.departamento} · ${t.usuarioAsignado}</div>
+                                </div>
+
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <span class="pill ${claseEstatus(t.estatus)}">${t.estatus}</span>
+                                    <span class="pill ${claseRiesgo(t.nivelRiesgo)}">${t.nivelRiesgo}</span>
+                                </div>
+                            </div>
+
+                            <div class="small text-muted mt-2">
+                                Vence: <b>${fmtFecha(t.fechaPlaneada)}</b>
+                                ${Number(t.retrasoHoras || 0) > 0
+                                    ? ` · <span class="text-danger fw-bold">Retraso ${fmtHoras(t.retrasoHoras)}</span>`
+                                    : ''
+                                }
+                            </div>
+
+                            ${t.esActual
+                                ? `<div class="small fw-bold text-primary mt-2"><i class="bi bi-arrow-right-circle-fill"></i> Tarea actual</div>`
+                                : `<a href="/Tareas/Detalle/${t.id}" class="small fw-bold text-decoration-none mt-2 d-inline-block">Ver detalle</a>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function claseEstatus(estatus) {
+            if (estatus === 'Completada' || estatus === 'Completado' || estatus === 'Cerrada' || estatus === 'Cerrado') return 'pill-green';
+            if (estatus === 'Bloqueada') return 'pill-gray';
+            if (estatus === 'En Proceso') return 'pill-yellow';
+            if (estatus === 'Pendiente') return 'pill-blue';
+            return 'pill-gray';
+        }
+
+        function claseRiesgo(nivel) {
+            if (nivel === 'Crítico') return 'pill-red';
+            if (nivel === 'Alto') return 'pill-red';
+            if (nivel === 'Medio') return 'pill-yellow';
+            return 'pill-green';
+        }
+
+        function fmtHoras(h) {
+            return `${Number(h || 0).toFixed(1)} h`;
+        }
+
+        function fmtFecha(f) {
+            if (!f) return '--';
+
+            return new Date(f).toLocaleString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+}

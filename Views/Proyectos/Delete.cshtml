@@ -1,0 +1,30 @@
+﻿@model NS_ERP.Models.Usuario
+
+@{
+    ViewData["Title"] = "Eliminar Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h3 class="fw-bold text-danger m-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Zona de Peligro</h3>
+        <a asp-action="Index" class="btn btn-sm btn-link text-decoration-none text-muted p-0 mt-2"><i class="bi bi-arrow-left me-1"></i>Cancelar y regresar</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-danger border-opacity-25 shadow-sm rounded-4">
+                <div class="card-body p-4 bg-danger bg-opacity-10 rounded-top-4">
+                    <h5 class="fw-bold text-danger mb-3">¿Estás seguro que deseas eliminar permanentemente a este usuario?</h5>
+                    <p class="mb-0 text-dark"><strong>@Model.Nombre</strong> dejará de tener acceso al ERP y no podrá ser asignado a futuras Órdenes de Fabricación.</p>
+                </div>
+                <div class="card-footer bg-white border-0 p-4 rounded-bottom-4">
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger w-100 fw-bold py-3"><i class="bi bi-trash-fill me-2"></i>Confirmar Eliminación de @Model.Nombre</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>xhtml10f

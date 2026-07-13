@@ -1,0 +1,333 @@
+﻿@model NS_ERP.Models.Proyecto
+
+@{
+    ViewData["Title"] = "Nuevo Proyecto";
+    ViewData["ActiveMenu"] = "Proyectos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .project-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .project-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        padding: 34px;
+        color: white;
+        background:
+            radial-gradient(circle at top right, rgba(99,102,241,.9), transparent 35%),
+            linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #312e81 100%);
+        box-shadow: 0 24px 60px rgba(15,23,42,.28);
+    }
+
+    .project-hero::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -80px;
+        top: -80px;
+        background: rgba(255,255,255,.12);
+        border-radius: 999px;
+    }
+
+    .project-hero::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        left: 40%;
+        bottom: -110px;
+        background: rgba(56,189,248,.18);
+        border-radius: 999px;
+    }
+
+    .project-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #dbeafe;
+        font-size: .78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+    }
+
+    .project-card {
+        border: 0;
+        border-radius: 30px;
+        box-shadow: 0 22px 55px rgba(15,23,42,.12);
+        overflow: hidden;
+    }
+
+    .project-card-header {
+        padding: 24px 28px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .form-lux label {
+        font-size: .72rem;
+        font-weight: 900;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 8px;
+    }
+
+    .input-lux,
+    .select-lux {
+        height: 56px;
+        border: 1px solid #e5e7eb !important;
+        background: #f8fafc !important;
+        border-radius: 18px !important;
+        padding-left: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        box-shadow: none !important;
+        transition: all .18s ease;
+    }
+
+    .input-lux:focus,
+    .select-lux:focus {
+        background: #fff !important;
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 5px rgba(99,102,241,.12) !important;
+    }
+
+    .btn-lux {
+        height: 58px;
+        border: 0;
+        border-radius: 18px;
+        font-weight: 900;
+        color: white;
+        background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0891b2 100%);
+        box-shadow: 0 14px 32px rgba(37,99,235,.32);
+        transition: all .18s ease;
+    }
+
+    .btn-lux:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 20px 45px rgba(37,99,235,.42);
+    }
+
+    .side-panel {
+        border-radius: 30px;
+        padding: 24px;
+        background: #ffffff;
+        box-shadow: 0 22px 55px rgba(15,23,42,.09);
+        border: 1px solid #e5e7eb;
+    }
+
+    .flow-mini-step {
+        display: flex;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .flow-mini-step:last-child {
+        border-bottom: 0;
+    }
+
+    .flow-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: linear-gradient(135deg, #4f46e5, #06b6d4);
+        flex: 0 0 auto;
+        box-shadow: 0 10px 22px rgba(79,70,229,.25);
+    }
+
+    .ai-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border-radius: 999px;
+        background: #ecfeff;
+        color: #155e75;
+        font-weight: 800;
+        font-size: .78rem;
+        border: 1px solid #a5f3fc;
+    }
+</style>
+
+<div class="project-shell">
+    <div class="mb-4">
+        <a asp-action="Index" class="text-decoration-none text-muted small fw-bold">
+            <i class="bi bi-arrow-left me-1"></i> Regresar a Proyectos
+        </a>
+    </div>
+
+    <div class="project-hero mb-4">
+        <div class="project-hero-content">
+            <span class="hero-pill">
+                <i class="bi bi-folder-plus"></i>
+                Alta inteligente de proyecto
+            </span>
+
+            <div class="row align-items-end mt-4">
+                <div class="col-lg-8">
+                    <h1 class="fw-black display-6 mb-2" style="letter-spacing:-1.2px;">
+                        Registrar proyecto
+                    </h1>
+                    <p class="mb-0 text-white-50 fs-6">
+                        Este proyecto será usado para crear órdenes de fabricación, medir avance,
+                        detectar cuellos de botella y alimentar las neuronas operativas.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <span class="ai-chip">
+                        <i class="bi bi-cpu-fill"></i>
+                        Listo para monitoreo
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success border-0 rounded-4 shadow-sm fw-bold">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["Ok"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 rounded-4 shadow-sm fw-bold">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        </div>
+    }
+
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+            <div class="project-card bg-white">
+                <div class="project-card-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="flow-dot">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-black mb-1">Datos principales</h5>
+                            <div class="text-muted small fw-semibold">Captura la información base del proyecto.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 p-md-5">
+                    <form asp-action="Create" method="post" class="form-lux" autocomplete="off">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 small fw-bold"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="Nombre">Nombre del proyecto</label>
+                            <input asp-for="Nombre"
+                                   class="form-control input-lux"
+                                   placeholder="Ej. Proyecto test, Línea 3, Granja Paulina..."
+                                   autofocus />
+                            <span asp-validation-for="Nombre" class="text-danger small fw-bold mt-2 d-block"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ClienteId">Cliente asignado</label>
+                            <select asp-for="ClienteId"
+                                    class="form-select select-lux"
+                                    asp-items="ViewBag.Clientes">
+                                <option value="">Selecciona un cliente...</option>
+                            </select>
+                            <span asp-validation-for="ClienteId" class="text-danger small fw-bold mt-2 d-block"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-lux w-100 mt-2">
+                            <i class="bi bi-save2-fill me-2"></i>
+                            Guardar proyecto
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="side-panel h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="flow-dot">
+                        <i class="bi bi-diagram-3-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-black mb-1">¿Qué sigue?</h5>
+                        <div class="text-muted small fw-semibold">El proyecto entra al flujo operativo.</div>
+                    </div>
+                </div>
+
+                <div class="flow-mini-step">
+                    <div class="flow-dot"><i class="bi bi-1-circle-fill"></i></div>
+                    <div>
+                        <div class="fw-bold">Crear orden de fabricación</div>
+                        <div class="small text-muted">Se selecciona cliente, proyecto y tipo de proceso.</div>
+                    </div>
+                </div>
+
+                <div class="flow-mini-step">
+                    <div class="flow-dot"><i class="bi bi-2-circle-fill"></i></div>
+                    <div>
+                        <div class="fw-bold">Generar tareas automáticas</div>
+                        <div class="small text-muted">El sistema crea tareas por área y bloquea dependencias.</div>
+                    </div>
+                </div>
+
+                <div class="flow-mini-step">
+                    <div class="flow-dot"><i class="bi bi-3-circle-fill"></i></div>
+                    <div>
+                        <div class="fw-bold">Monitoreo con neuronas</div>
+                        <div class="small text-muted">Se calculan riesgos, retrasos y cuellos de botella.</div>
+                    </div>
+                </div>
+
+                <div class="flow-mini-step">
+                    <div class="flow-dot"><i class="bi bi-4-circle-fill"></i></div>
+                    <div>
+                        <div class="fw-bold">Alertas y escalamiento</div>
+                        <div class="small text-muted">Si se pasa el tiempo, el sistema notifica y escala.</div>
+                    </div>
+                </div>
+
+                <div class="alert mt-4 mb-0 rounded-4 border-0" style="background:#f8fafc;">
+                    <div class="fw-bold text-dark mb-1">
+                        <i class="bi bi-lightbulb-fill text-warning me-2"></i>
+                        Consejo operativo
+                    </div>
+                    <div class="small text-muted">
+                        Usa nombres claros porque aparecerán en tableros, reportes y seguimiento de órdenes.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

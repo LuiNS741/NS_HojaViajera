@@ -1,0 +1,1196 @@
+﻿@{
+    ViewData["Title"] = "Hoja Viajera";
+    ViewData["ActiveMenu"] = "HojasViajeras";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .hv-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .hv-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        padding: 28px;
+        color: white;
+        background: radial-gradient(circle at 8% 12%, rgba(59, 130, 246, .38), transparent 25%), radial-gradient(circle at 94% 8%, rgba(16, 185, 129, .26), transparent 28%), linear-gradient(135deg, #0f172a 0%, #172554 46%, #111827 100%);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, .24);
+    }
+
+        .hv-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: .42;
+            animation: hvGrid 22s linear infinite;
+        }
+
+    @@keyframes hvGrid {
+        from {
+            transform: translate3d(0,0,0);
+        }
+
+        to {
+            transform: translate3d(38px,38px,0);
+        }
+    }
+
+    .hv-hero-inner {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 22px;
+        align-items: center;
+    }
+
+    .hv-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        backdrop-filter: blur(10px);
+        font-size: .72rem;
+        font-weight: 950;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+    }
+
+    .hv-title {
+        margin: 12px 0 4px;
+        font-size: clamp(1.6rem, 3vw, 2.45rem);
+        font-weight: 950;
+        letter-spacing: -.06em;
+    }
+
+    .hv-subtitle {
+        color: rgba(255,255,255,.76);
+        font-weight: 750;
+        max-width: 950px;
+    }
+
+    .hv-hero-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .hv-btn {
+        border: 0;
+        border-radius: 16px;
+        padding: 11px 15px;
+        font-weight: 950;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .hv-btn-main {
+        background: white;
+        color: #0f172a;
+    }
+
+    .hv-btn-soft {
+        background: rgba(255,255,255,.12);
+        color: white;
+        border: 1px solid rgba(255,255,255,.18);
+    }
+
+    .hv-grid-kpi {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .hv-kpi {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, .055);
+        min-height: 128px;
+    }
+
+    .hv-kpi-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 15px;
+        background: #eef2ff;
+        color: #3730a3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        margin-bottom: 12px;
+    }
+
+    .hv-kpi-value {
+        font-size: 1.55rem;
+        line-height: 1;
+        font-weight: 950;
+        color: #0f172a;
+    }
+
+    .hv-kpi-label {
+        margin-top: 8px;
+        font-size: .67rem;
+        color: #64748b;
+        font-weight: 950;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .hv-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 26px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, .055);
+        overflow: hidden;
+    }
+
+    .hv-panel-head {
+        padding: 18px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .hv-panel-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 950;
+        color: #0f172a;
+        letter-spacing: -.02em;
+    }
+
+    .hv-panel-body {
+        padding: 20px;
+    }
+
+    .hv-progress {
+        height: 18px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .hv-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #2563eb, #10b981);
+        border-radius: 999px;
+        transition: width .45s ease;
+    }
+
+    .hv-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 10px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, .04);
+    }
+
+    .hv-tab {
+        border: 0;
+        background: transparent;
+        border-radius: 16px;
+        padding: 10px 14px;
+        color: #64748b;
+        font-weight: 950;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .hv-tab.active {
+            background: #0f172a;
+            color: white;
+            box-shadow: 0 10px 22px rgba(15, 23, 42, .2);
+        }
+
+    .hv-view {
+        display: none;
+    }
+
+        .hv-view.active {
+            display: block;
+        }
+
+    .hv-toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .hv-input,
+    .hv-select {
+        border: 1px solid #e2e8f0;
+        background: white;
+        border-radius: 14px;
+        padding: 9px 12px;
+        font-weight: 800;
+        color: #334155;
+        min-height: 42px;
+    }
+
+    .hv-input {
+        min-width: 260px;
+    }
+
+    .hv-layout-2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(350px, .85fr);
+        gap: 18px;
+    }
+
+    .hv-dept-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hv-dept-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 14px;
+        background: #fff;
+    }
+
+    .hv-dept-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .hv-dept-name {
+        font-weight: 950;
+        color: #0f172a;
+        font-size: .9rem;
+    }
+
+    .hv-badge {
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: .68rem;
+        font-weight: 950;
+        background: #eef2ff;
+        color: #3730a3;
+        white-space: nowrap;
+    }
+
+    .hv-badge-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .hv-badge-red {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .hv-badge-gray {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .hv-mini-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        color: #64748b;
+        font-size: .76rem;
+        font-weight: 850;
+        margin-top: 6px;
+    }
+
+    .hv-mini-progress {
+        height: 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-top: 10px;
+    }
+
+    .hv-mini-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #2563eb, #10b981);
+        border-radius: 999px;
+    }
+
+    .hv-task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .hv-task-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        background: white;
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+    }
+
+    .hv-task-name {
+        font-weight: 950;
+        color: #0f172a;
+        line-height: 1.2;
+    }
+
+    .hv-task-meta {
+        margin-top: 5px;
+        color: #64748b;
+        font-size: .76rem;
+        font-weight: 800;
+    }
+
+    .hv-task-status {
+        border-radius: 999px;
+        padding: 6px 9px;
+        font-size: .68rem;
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+    .hv-status-active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .hv-status-blocked {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .hv-status-critical {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .hv-status-done {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .hv-empty {
+        padding: 28px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 20px;
+        text-align: center;
+        color: #64748b;
+        background: #f8fafc;
+        font-weight: 850;
+    }
+
+    .hv-loading {
+        min-height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: #64748b;
+        font-weight: 900;
+    }
+
+    .hv-timeline-wrap {
+        overflow-x: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        background: #fff;
+    }
+
+    .hv-timeline {
+        min-width: 1120px;
+        padding: 16px;
+    }
+
+    .hv-scale {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 14px;
+        margin-bottom: 12px;
+        color: #64748b;
+        font-size: .72rem;
+        font-weight: 900;
+    }
+
+    .hv-scale-days {
+        display: grid;
+        grid-template-columns: repeat(15, minmax(48px, 1fr));
+        gap: 4px;
+    }
+
+    .hv-day {
+        text-align: center;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .hv-row {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 14px;
+        min-height: 42px;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .hv-row-label {
+        color: #334155;
+        font-weight: 900;
+        font-size: .78rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .hv-bar-space {
+        position: relative;
+        height: 34px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(148,163,184,.22) 1px, transparent 1px), #f8fafc;
+        background-size: calc(100% / 15) 100%;
+    }
+
+    .hv-bar {
+        position: absolute;
+        top: 4px;
+        height: 26px;
+        border-radius: 999px;
+        min-width: 8px;
+        padding: 0 9px;
+        font-size: .67rem;
+        font-weight: 950;
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: default;
+    }
+
+    .hv-bar-active {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .hv-bar-blocked {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+    .hv-bar-critical {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .hv-bar-done {
+        background: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    .hv-summary-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .hv-summary-item {
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        border-radius: 18px;
+        padding: 14px;
+    }
+
+    .hv-summary-label {
+        color: #64748b;
+        font-size: .7rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .hv-summary-value {
+        color: #0f172a;
+        font-size: 1.25rem;
+        font-weight: 950;
+        margin-top: 5px;
+    }
+
+    @@media (max-width: 1300px) {
+        .hv-grid-kpi {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .hv-layout-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 780px) {
+        .hv-hero-inner {
+            grid-template-columns: 1fr;
+        }
+
+        .hv-hero-actions {
+            justify-content: flex-start;
+        }
+
+        .hv-grid-kpi,
+        .hv-dept-grid,
+        .hv-summary-strip {
+            grid-template-columns: 1fr;
+        }
+
+        .hv-input {
+            min-width: 100%;
+        }
+    }
+</style>
+
+<div class="hv-shell">
+    <section class="hv-hero">
+        <div class="hv-hero-inner">
+            <div>
+                <div class="hv-eyebrow">
+                    <i class="bi bi-diagram-3"></i>
+                    Hoja viajera viva
+                </div>
+
+                <h1 class="hv-title" id="hvTitulo">Cargando OF...</h1>
+                <div class="hv-subtitle" id="hvSubtitulo">Calculando avance, ruta crítica y responsables.</div>
+            </div>
+
+            <div class="hv-hero-actions">
+                <button type="button" class="hv-btn hv-btn-main" onclick="cargarHojaViajera()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Actualizar
+                </button>
+
+                <a class="hv-btn hv-btn-soft" href="/OrdenesFabricacion/Index">
+                    <i class="bi bi-arrow-left"></i>
+                    Hojas viajeras
+                </a>
+
+                <a class="hv-btn hv-btn-soft" id="hvJsonLink" target="_blank">
+                    <i class="bi bi-code-slash"></i>
+                    JSON
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="hv-grid-kpi">
+        <div class="hv-kpi">
+            <div class="hv-kpi-icon"><i class="bi bi-clock-history"></i></div>
+            <div class="hv-kpi-value" id="kpiLead">-</div>
+            <div class="hv-kpi-label">Lead time</div>
+        </div>
+
+        <div class="hv-kpi">
+            <div class="hv-kpi-icon"><i class="bi bi-person-gear"></i></div>
+            <div class="hv-kpi-value" id="kpiCarga">-</div>
+            <div class="hv-kpi-label">Carga operativa</div>
+        </div>
+
+        <div class="hv-kpi">
+            <div class="hv-kpi-icon"><i class="bi bi-list-check"></i></div>
+            <div class="hv-kpi-value" id="kpiTareas">-</div>
+            <div class="hv-kpi-label">Tareas</div>
+        </div>
+
+        <div class="hv-kpi">
+            <div class="hv-kpi-icon"><i class="bi bi-play-circle"></i></div>
+            <div class="hv-kpi-value" id="kpiActivas">-</div>
+            <div class="hv-kpi-label">Activas</div>
+        </div>
+
+        <div class="hv-kpi">
+            <div class="hv-kpi-icon"><i class="bi bi-lock"></i></div>
+            <div class="hv-kpi-value" id="kpiBloqueadas">-</div>
+            <div class="hv-kpi-label">Bloqueadas</div>
+        </div>
+
+        <div class="hv-kpi">
+            <div class="hv-kpi-icon"><i class="bi bi-lightning-charge"></i></div>
+            <div class="hv-kpi-value" id="kpiCritica">-</div>
+            <div class="hv-kpi-label">Ruta crítica</div>
+        </div>
+    </section>
+
+    <section class="hv-panel">
+        <div class="hv-panel-head">
+            <div>
+                <h5 class="hv-panel-title">Avance global</h5>
+                <div class="small text-muted fw-bold" id="hvAvanceTexto">0% completado</div>
+            </div>
+            <div class="small text-muted fw-bold" id="hvFechas">-</div>
+        </div>
+
+        <div class="hv-panel-body">
+            <div class="hv-progress">
+                <div class="hv-progress-fill" id="hvAvanceBar"></div>
+            </div>
+        </div>
+    </section>
+
+    <nav class="hv-tabs">
+        <button type="button" class="hv-tab active" onclick="cambiarVista('resumen', this)">
+            <i class="bi bi-grid-1x2"></i>
+            Resumen
+        </button>
+
+        <button type="button" class="hv-tab" onclick="cambiarVista('timeline', this)">
+            <i class="bi bi-bar-chart-steps"></i>
+            Timeline
+        </button>
+
+        <button type="button" class="hv-tab" onclick="cambiarVista('activas', this)">
+            <i class="bi bi-play-circle"></i>
+            Activas
+        </button>
+
+        <button type="button" class="hv-tab" onclick="cambiarVista('critica', this)">
+            <i class="bi bi-lightning-charge"></i>
+            Ruta crítica
+        </button>
+
+        <button type="button" class="hv-tab" onclick="cambiarVista('areas', this)">
+            <i class="bi bi-building"></i>
+            Áreas
+        </button>
+    </nav>
+
+    <section id="vista-resumen" class="hv-view active">
+        <div class="hv-layout-2">
+            <div class="hv-panel">
+                <div class="hv-panel-head">
+                    <h5 class="hv-panel-title">Pulso operativo</h5>
+                </div>
+                <div class="hv-panel-body">
+                    <div class="hv-summary-strip">
+                        <div class="hv-summary-item">
+                            <div class="hv-summary-label">Área con más carga</div>
+                            <div class="hv-summary-value" id="sumAreaCarga">-</div>
+                        </div>
+                        <div class="hv-summary-item">
+                            <div class="hv-summary-label">Área más activa</div>
+                            <div class="hv-summary-value" id="sumAreaActiva">-</div>
+                        </div>
+                        <div class="hv-summary-item">
+                            <div class="hv-summary-label">Siguiente cierre</div>
+                            <div class="hv-summary-value" id="sumSiguiente">-</div>
+                        </div>
+                        <div class="hv-summary-item">
+                            <div class="hv-summary-label">Riesgo actual</div>
+                            <div class="hv-summary-value" id="sumRiesgo">Bajo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hv-panel">
+                <div class="hv-panel-head">
+                    <h5 class="hv-panel-title">Próximas tareas activas</h5>
+                </div>
+                <div class="hv-panel-body">
+                    <div id="resumenActivas" class="hv-task-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vista-timeline" class="hv-view">
+        <div class="hv-panel">
+            <div class="hv-panel-head">
+                <h5 class="hv-panel-title">Timeline compacto</h5>
+
+                <div class="hv-toolbar">
+                    <input id="txtBuscar" class="hv-input" placeholder="Buscar tarea, área o responsable..." oninput="renderTimeline()" />
+                    <select id="selDepartamento" class="hv-select" onchange="renderTimeline()"></select>
+                    <select id="selModo" class="hv-select" onchange="renderTimeline()">
+                        <option value="todas">Todas</option>
+                        <option value="activas">Solo activas</option>
+                        <option value="critica">Solo ruta crítica</option>
+                        <option value="bloqueadas">Solo bloqueadas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hv-panel-body">
+                <div id="hvTimeline" class="hv-loading">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Cargando timeline...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vista-activas" class="hv-view">
+        <div class="hv-panel">
+            <div class="hv-panel-head">
+                <h5 class="hv-panel-title">Tareas activas ahora</h5>
+                <div class="small text-muted fw-bold" id="countActivas">-</div>
+            </div>
+            <div class="hv-panel-body">
+                <div id="listaActivas" class="hv-task-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vista-critica" class="hv-view">
+        <div class="hv-panel">
+            <div class="hv-panel-head">
+                <h5 class="hv-panel-title">Ruta crítica</h5>
+                <div class="small text-muted fw-bold" id="countCritica">-</div>
+            </div>
+            <div class="hv-panel-body">
+                <div id="listaCritica" class="hv-task-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vista-areas" class="hv-view">
+        <div class="hv-panel">
+            <div class="hv-panel-head">
+                <h5 class="hv-panel-title">Carga por área</h5>
+                <div class="small text-muted fw-bold">Horas, activas y bloqueadas</div>
+            </div>
+            <div class="hv-panel-body">
+                <div id="listaAreas" class="hv-dept-grid"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const ORDEN_ID = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.OrdenId ?? ""));
+        let hvData = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('hvJsonLink').href = `/OrdenesFabricacion/Timeline?ordenId=${encodeURIComponent(ORDEN_ID)}`;
+            cargarHojaViajera();
+        });
+
+        async function cargarHojaViajera() {
+            try {
+                ponerLoading();
+
+                const data = await fetchJson(`/OrdenesFabricacion/Timeline?ordenId=${encodeURIComponent(ORDEN_ID)}`);
+
+                if (!data.ok) {
+                    throw new Error(data.mensaje || data.error || 'No se pudo cargar la hoja viajera.');
+                }
+
+                hvData = data;
+                renderTodo();
+            } catch (error) {
+                mostrarError(error.message);
+            }
+        }
+
+        async function fetchJson(url) {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const text = await res.text();
+
+            let data = {};
+            try {
+                data = text ? JSON.parse(text) : {};
+            } catch {
+                data = { ok: false, mensaje: text };
+            }
+
+            if (!res.ok) {
+                throw new Error(data.mensaje || data.error || `HTTP ${res.status}`);
+            }
+
+            return data;
+        }
+
+        function ponerLoading() {
+            document.getElementById('hvTimeline').innerHTML = `
+                <div class="hv-loading">
+                    <span class="spinner-border spinner-border-sm"></span>
+                    Cargando timeline...
+                </div>
+            `;
+        }
+
+        function mostrarError(msg) {
+            document.getElementById('hvTimeline').innerHTML = `<div class="hv-empty">${escapeHtml(msg)}</div>`;
+        }
+
+        function renderTodo() {
+            const orden = hvData.orden || {};
+            const t = hvData.timeline || {};
+            const tareas = hvData.tareas || [];
+
+            const completadas = Number(t.tareasCompletadas || 0);
+            const total = Number(t.tareasTotales || 0);
+            const avance = total > 0 ? Math.round((completadas / total) * 10000) / 100 : 0;
+
+            document.getElementById('hvTitulo').innerText = `${orden.id || ORDEN_ID} · ${orden.cliente || ''}`;
+            document.getElementById('hvSubtitulo').innerText = `${orden.proyecto || ''} · ${orden.tipoProceso || ''} · Estado: ${orden.estadoGlobal || ''}`;
+
+            document.getElementById('kpiLead').innerText = `${num(t.leadTimeProgramadoDias)} d`;
+            document.getElementById('kpiCarga').innerText = `${num(t.horasTrabajoProgramadas)} h`;
+            document.getElementById('kpiTareas').innerText = num(t.tareasTotales);
+            document.getElementById('kpiActivas').innerText = num(t.tareasActivas);
+            document.getElementById('kpiBloqueadas').innerText = num(t.tareasBloqueadas);
+            document.getElementById('kpiCritica').innerText = num(t.tareasRutaCritica);
+
+            document.getElementById('hvAvanceTexto').innerText = `${avance}% completado · ${completadas}/${total} tareas`;
+            document.getElementById('hvAvanceBar').style.width = `${Math.min(100, Math.max(0, avance))}%`;
+            document.getElementById('hvFechas').innerText = `${fmt(t.fechaInicio)} → ${fmt(t.fechaFinProgramada)}`;
+
+            llenarFiltros();
+            renderResumen();
+            renderTimeline();
+            renderAreas();
+            renderActivas();
+            renderCritica();
+        }
+
+        function llenarFiltros() {
+            const select = document.getElementById('selDepartamento');
+            const tareas = hvData.tareas || [];
+            const actual = select.value;
+
+            const departamentos = [...new Set(tareas.map(x => x.departamento).filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b));
+
+            select.innerHTML = `<option value="">Todas las áreas</option>` +
+                departamentos.map(d => `<option value="${escapeAttr(d)}">${escapeHtml(d)}</option>`).join('');
+
+            if (departamentos.includes(actual)) {
+                select.value = actual;
+            }
+        }
+
+        function renderResumen() {
+            const areas = hvData.porDepartamento || [];
+            const tareas = hvData.tareas || [];
+
+            const areaCarga = [...areas].sort((a, b) => Number(b.horasTrabajo || 0) - Number(a.horasTrabajo || 0))[0];
+            const areaActiva = [...areas].sort((a, b) => Number(b.activas || 0) - Number(a.activas || 0))[0];
+
+            const activaProxima = tareas
+                .filter(x => esActiva(x))
+                .sort((a, b) => new Date(a.finProgramado) - new Date(b.finProgramado))[0];
+
+            const retrasoTotal = areas.reduce((acc, x) => acc + Number(x.retrasoPlanHoras || 0), 0);
+
+            document.getElementById('sumAreaCarga').innerText = areaCarga ? `${areaCarga.departamento}` : '-';
+            document.getElementById('sumAreaActiva').innerText = areaActiva ? `${areaActiva.departamento}` : '-';
+            document.getElementById('sumSiguiente').innerText = activaProxima ? `${fmtCorto(activaProxima.finProgramado)}` : '-';
+            document.getElementById('sumRiesgo').innerText = retrasoTotal > 0 ? 'Atención' : 'Bajo';
+
+            const activas = tareas
+                .filter(esActiva)
+                .sort((a, b) => new Date(a.finProgramado) - new Date(b.finProgramado))
+                .slice(0, 5);
+
+            document.getElementById('resumenActivas').innerHTML = activas.length
+                ? activas.map(x => cardTarea(x)).join('')
+                : `<div class="hv-empty">No hay tareas activas.</div>`;
+        }
+
+        function renderTimeline() {
+            if (!hvData) return;
+
+            const cont = document.getElementById('hvTimeline');
+            const tareas = filtrarTareasTimeline();
+
+            if (!tareas.length) {
+                cont.innerHTML = `<div class="hv-empty">No hay tareas con los filtros seleccionados.</div>`;
+                return;
+            }
+
+            const tl = hvData.timeline || {};
+            const inicio = new Date(tl.fechaInicio).getTime();
+            const fin = new Date(tl.fechaFinProgramada).getTime();
+            const total = Math.max(1, fin - inicio);
+
+            const dias = Math.max(1, Math.round(Number(tl.leadTimeProgramadoDias || 15)));
+            const escala = Array.from({ length: Math.min(15, dias) }, (_, i) => `<div class="hv-day">D${i + 1}</div>`).join('');
+
+            const rows = tareas
+                .sort((a, b) => new Date(a.inicioProgramado) - new Date(b.inicioProgramado))
+                .map(x => {
+                    const ini = new Date(x.inicioProgramado).getTime();
+                    const end = new Date(x.finProgramado).getTime();
+
+                    const left = Math.max(0, ((ini - inicio) / total) * 100);
+                    const width = Math.max(1.2, ((end - ini) / total) * 100);
+
+                    let cls = 'hv-bar-blocked';
+                    if (esActiva(x)) cls = 'hv-bar-active';
+                    if (normalizar(x.estatusNormalizado) === 'completada') cls = 'hv-bar-done';
+                    if (x.enRutaCritica) cls = 'hv-bar-critical';
+
+                    const label = `${x.enRutaCritica ? '⚡ ' : ''}${x.nombreTarea}`;
+                    const title = `${x.nombreTarea} · ${x.departamento} · ${x.usuarioAsignado || 'Sin responsable'} · ${fmt(x.inicioProgramado)} → ${fmt(x.finProgramado)}`;
+
+                    return `
+                        <div class="hv-row">
+                            <div class="hv-row-label" title="${escapeAttr(x.nombreTarea)}">
+                                ${escapeHtml(x.departamento || '')}
+                            </div>
+                            <div class="hv-bar-space">
+                                <div class="hv-bar ${cls}" style="left:${left}%;width:${width}%;" title="${escapeAttr(title)}">
+                                    ${escapeHtml(label)}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join('');
+
+            cont.innerHTML = `
+                <div class="hv-timeline-wrap">
+                    <div class="hv-timeline">
+                        <div class="hv-scale">
+                            <div>Área</div>
+                            <div class="hv-scale-days">${escala}</div>
+                        </div>
+                        ${rows}
+                    </div>
+                </div>
+            `;
+        }
+
+        function filtrarTareasTimeline() {
+            const tareas = hvData.tareas || [];
+            const depto = document.getElementById('selDepartamento')?.value || '';
+            const modo = document.getElementById('selModo')?.value || 'todas';
+            const buscar = normalizar(document.getElementById('txtBuscar')?.value || '');
+
+            return tareas.filter(x => {
+                if (depto && x.departamento !== depto) return false;
+
+                if (modo === 'activas' && !esActiva(x)) return false;
+                if (modo === 'critica' && !x.enRutaCritica) return false;
+                if (modo === 'bloqueadas' && normalizar(x.estatusNormalizado) !== 'bloqueada') return false;
+
+                if (buscar) {
+                    const texto = normalizar(`${x.nombreTarea} ${x.departamento} ${x.usuarioAsignado} ${x.fase}`);
+                    if (!texto.includes(buscar)) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function renderAreas() {
+            const cont = document.getElementById('listaAreas');
+            const areas = hvData.porDepartamento || [];
+
+            if (!areas.length) {
+                cont.innerHTML = `<div class="hv-empty">Sin áreas.</div>`;
+                return;
+            }
+
+            const maxHoras = Math.max(...areas.map(x => Number(x.horasTrabajo || 0)), 1);
+
+            cont.innerHTML = areas.map(a => {
+                const pct = Math.round((Number(a.horasTrabajo || 0) / maxHoras) * 100);
+
+                return `
+                    <div class="hv-dept-card">
+                        <div class="hv-dept-top">
+                            <div class="hv-dept-name">${escapeHtml(a.departamento)}</div>
+                            <div class="hv-badge">${num(a.tareas)} tareas</div>
+                        </div>
+
+                        <div class="hv-mini-row">
+                            <span>Horas trabajo</span>
+                            <strong>${num(a.horasTrabajo)} h</strong>
+                        </div>
+
+                        <div class="hv-mini-row">
+                            <span>Activas</span>
+                            <strong>${num(a.activas)}</strong>
+                        </div>
+
+                        <div class="hv-mini-row">
+                            <span>Bloqueadas</span>
+                            <strong>${num(a.bloqueadas)}</strong>
+                        </div>
+
+                        <div class="hv-mini-row">
+                            <span>Retraso plan</span>
+                            <strong>${num(a.retrasoPlanHoras)} h</strong>
+                        </div>
+
+                        <div class="hv-mini-progress">
+                            <div class="hv-mini-progress-fill" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderActivas() {
+            const tareas = (hvData.tareas || [])
+                .filter(esActiva)
+                .sort((a, b) => new Date(a.finProgramado) - new Date(b.finProgramado));
+
+            document.getElementById('countActivas').innerText = `${tareas.length} tarea(s)`;
+
+            document.getElementById('listaActivas').innerHTML = tareas.length
+                ? tareas.map(x => cardTarea(x)).join('')
+                : `<div class="hv-empty">No hay tareas activas.</div>`;
+        }
+
+        function renderCritica() {
+            const tareas = (hvData.tareas || [])
+                .filter(x => x.enRutaCritica)
+                .sort((a, b) => new Date(a.inicioProgramado) - new Date(b.inicioProgramado));
+
+            document.getElementById('countCritica').innerText = `${tareas.length} tarea(s)`;
+
+            document.getElementById('listaCritica').innerHTML = tareas.length
+                ? tareas.map(x => cardTarea(x)).join('')
+                : `<div class="hv-empty">No hay ruta crítica.</div>`;
+        }
+
+        function cardTarea(x) {
+            let cls = 'hv-status-blocked';
+            let label = x.estatusNormalizado || x.estatus || 'Pendiente';
+
+            if (esActiva(x)) cls = 'hv-status-active';
+            if (normalizar(x.estatusNormalizado) === 'completada') cls = 'hv-status-done';
+            if (x.enRutaCritica) {
+                cls = 'hv-status-critical';
+                label = 'Ruta crítica';
+            }
+
+            return `
+                <div class="hv-task-card">
+                    <div>
+                        <div class="hv-task-name">${escapeHtml(x.nombreTarea)}</div>
+                        <div class="hv-task-meta">
+                            ${escapeHtml(x.departamento || '')} · ${escapeHtml(x.usuarioAsignado || 'Sin responsable')}
+                        </div>
+                        <div class="hv-task-meta">
+                            ${fmt(x.inicioProgramado)} → ${fmt(x.finProgramado)} · ${num(x.duracionProgramadaHoras)} h
+                        </div>
+                    </div>
+                    <div>
+                        <span class="hv-task-status ${cls}">
+                            ${escapeHtml(label)}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function cambiarVista(nombre, btn) {
+            document.querySelectorAll('.hv-view').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.hv-tab').forEach(x => x.classList.remove('active'));
+
+            document.getElementById(`vista-${nombre}`).classList.add('active');
+            btn.classList.add('active');
+
+            if (nombre === 'timeline') {
+                renderTimeline();
+            }
+        }
+
+        function esActiva(x) {
+            const e = normalizar(x.estatusNormalizado || x.estatus);
+            return e === 'pendiente' || e === 'enproceso';
+        }
+
+        function fmt(value) {
+            if (!value) return '-';
+
+            const d = new Date(value);
+            if (isNaN(d.getTime())) return '-';
+
+            return d.toLocaleString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function fmtCorto(value) {
+            if (!value) return '-';
+
+            const d = new Date(value);
+            if (isNaN(d.getTime())) return '-';
+
+            return d.toLocaleString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function num(value) {
+            const n = Number(value || 0);
+
+            if (Number.isInteger(n)) {
+                return n.toLocaleString('es-MX');
+            }
+
+            return n.toLocaleString('es-MX', {
+                maximumFractionDigits: 2
+            });
+        }
+
+        function normalizar(value) {
+            return String(value || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function escapeAttr(value) {
+            return escapeHtml(value);
+        }
+    </script>
+}

@@ -1,0 +1,131 @@
+﻿@model IEnumerable<NS_ERP.Models.Departamento>
+
+@{
+    ViewData["Title"] = "Departamentos";
+    ViewData["ActiveMenu"] = "Departamentos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+        <a href="/Configuracion/Index" class="text-decoration-none text-muted small fw-semibold mb-2 d-inline-block">
+            <i class="bi bi-arrow-left me-1"></i>Regresar a configuración
+        </a>
+        <h3 class="fw-bolder m-0" style="color: var(--ns-primary); letter-spacing: -0.5px;">
+            <i class="bi bi-building me-2 text-primary"></i>Departamentos
+        </h3>
+        <p class="text-muted m-0 small mt-1">Gestiona áreas, jefe responsable y correos de escalamiento para alertas vencidas.</p>
+    </div>
+    <a asp-action="Create" class="btn text-white fw-bold shadow-sm px-4 py-2 rounded-3" style="background: var(--ns-accent);">
+        <i class="bi bi-plus-lg me-2"></i>Nueva Área
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 border-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4 text-muted small text-uppercase fw-bold border-bottom-0 py-3" style="width: 12%;">Código</th>
+                    <th class="text-muted small text-uppercase fw-bold border-bottom-0 py-3">Área</th>
+                    <th class="text-muted small text-uppercase fw-bold border-bottom-0 py-3">Jefe / responsable</th>
+                    <th class="text-muted small text-uppercase fw-bold border-bottom-0 py-3">Correos escalamiento</th>
+                    <th class="text-center text-muted small text-uppercase fw-bold border-bottom-0 py-3" style="width: 15%;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="border-top-0">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <span class="badge bg-light text-secondary border px-2 py-1 rounded-2 fw-semibold">DEP-@item.Id.ToString("D3")</span>
+                            </td>
+                            <td class="fw-bold py-3 text-dark">@item.Nombre</td>
+                            <td class="py-3 small">
+                                @if (string.IsNullOrWhiteSpace(item.JefeCorreo))
+                                {
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Sin jefe</span>
+                                }
+                                else
+                                {
+                                    <span class="text-dark fw-semibold"><i class="bi bi-person-badge me-1"></i>@item.JefeCorreo</span>
+                                }
+                            </td>
+                            <td class="py-3 small text-muted" style="max-width: 340px;">
+                                @if (string.IsNullOrWhiteSpace(item.CorreosEscalamiento))
+                                {
+                                    <span>Sin correos adicionales</span>
+                                }
+                                else
+                                {
+                                    <span class="text-break">@item.CorreosEscalamiento</span>
+                                }
+                            </td>
+                            <td class="text-center py-3">
+                                <div class="btn-group shadow-sm rounded-3">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-light border-0 text-primary bg-white" title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light border-0 text-info bg-white" title="Ver detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-light border-0 text-danger bg-white" title="Eliminar" onclick="abrirModalEliminar('@item.Id', '@item.Nombre')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="text-muted mb-2"><i class="bi bi-building-x opacity-50" style="font-size: 2.5rem;"></i></div>
+                            <h6 class="fw-bold text-dark">Sin registros</h6>
+                            <p class="small text-muted mb-0">Comienza registrando un nuevo departamento.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center px-4 pb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-exclamation-triangle fs-2"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">¿Eliminar Departamento?</h5>
+                <p class="text-muted mb-4">Estás a punto de eliminar el área <strong id="nombreDeptoEliminar" class="text-dark"></strong>. Esta acción no se puede deshacer.</p>
+
+                <form id="formEliminar" method="post" asp-action="Delete">
+                    <input type="hidden" name="id" id="idDeptoEliminar" value="" />
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light fw-bold px-4 rounded-3 border" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger fw-bold px-4 rounded-3 shadow-sm">Sí, Eliminar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function abrirModalEliminar(id, nombre) {
+            document.getElementById('idDeptoEliminar').value = id;
+            document.getElementById('nombreDeptoEliminar').innerText = nombre;
+            var myModal = new bootstrap.Modal(document.getElementById('modalEliminar'));
+            myModal.show();
+        }
+    </script>
+}

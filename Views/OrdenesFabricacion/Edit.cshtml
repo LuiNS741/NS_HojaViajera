@@ -1,0 +1,496 @@
+﻿@model NS_ERP.Models.OrdenFabricacion
+
+@{
+    ViewData["Title"] = "Editar Orden";
+    ViewData["ActiveMenu"] = "HojaViajera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var clientes = ViewBag.Clientes as List<NS_ERP.Models.Cliente> ?? new List<NS_ERP.Models.Cliente>();
+    var proyectos = ViewBag.Proyectos as List<NS_ERP.Models.Proyecto> ?? new List<NS_ERP.Models.Proyecto>();
+}
+
+<style>
+    .edit-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .edit-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        padding: 30px;
+        color: white;
+        background: radial-gradient(circle at 8% 12%, rgba(59, 130, 246, .36), transparent 28%), radial-gradient(circle at 92% 8%, rgba(16, 185, 129, .22), transparent 30%), linear-gradient(135deg, #0f172a 0%, #172554 52%, #111827 100%);
+        box-shadow: 0 22px 56px rgba(15,23,42,.22);
+    }
+
+        .edit-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+            background-size: 36px 36px;
+            opacity: .42;
+            animation: editGrid 22s linear infinite;
+        }
+
+        .edit-hero::after {
+            content: "";
+            position: absolute;
+            right: -100px;
+            top: -100px;
+            width: 310px;
+            height: 310px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.09);
+            animation: editFloat 7s ease-in-out infinite alternate;
+        }
+
+    @@keyframes editGrid {
+        from {
+            transform: translate3d(0,0,0);
+        }
+
+        to {
+            transform: translate3d(36px,36px,0);
+        }
+    }
+
+    @@keyframes editFloat {
+        from {
+            transform: translateY(0) scale(1);
+        }
+
+        to {
+            transform: translateY(16px) scale(1.05);
+        }
+    }
+
+    .edit-hero-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .edit-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 13px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #dbeafe;
+        font-size: .72rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .08em;
+    }
+
+    .edit-title {
+        font-weight: 950;
+        letter-spacing: -1.3px;
+        margin: 12px 0 4px;
+    }
+
+    .edit-subtitle {
+        color: rgba(255,255,255,.74);
+        font-weight: 750;
+    }
+
+    .edit-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .edit-btn-white {
+        border: 0;
+        border-radius: 16px;
+        background: white;
+        color: #0f172a;
+        padding: 12px 16px;
+        font-weight: 950;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 18px 34px rgba(255,255,255,.10);
+    }
+
+        .edit-btn-white:hover {
+            color: #1d4ed8;
+            background: #eff6ff;
+        }
+
+    .edit-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 28px;
+        box-shadow: 0 16px 42px rgba(15,23,42,.07);
+        overflow: hidden;
+    }
+
+    .edit-panel-head {
+        padding: 22px 26px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .edit-panel-title {
+        color: #0f172a;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -.03em;
+    }
+
+    .edit-panel-subtitle {
+        color: #64748b;
+        font-size: .88rem;
+        font-weight: 750;
+    }
+
+    .edit-panel-body {
+        padding: 26px;
+    }
+
+    .edit-info {
+        border: 1px dashed #cbd5e1;
+        border-radius: 22px;
+        background: #f8fafc;
+        padding: 18px;
+    }
+
+    .edit-info-label {
+        color: #64748b;
+        font-size: .7rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+    }
+
+    .edit-info-value {
+        color: #0f172a;
+        font-weight: 950;
+        margin-top: 4px;
+    }
+
+    .form-label-ns {
+        color: #475569;
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-weight: 950;
+        margin-bottom: 8px;
+    }
+
+    .form-control-ns,
+    .form-select-ns {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        background: #f8fafc !important;
+        min-height: 54px;
+        font-weight: 850;
+        color: #0f172a;
+        box-shadow: none !important;
+    }
+
+        .form-control-ns:focus,
+        .form-select-ns:focus {
+            background: white !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 5px rgba(99,102,241,.12) !important;
+        }
+
+    .btn-save-edit {
+        border: 0;
+        border-radius: 18px;
+        min-height: 56px;
+        padding: 13px 24px;
+        color: white;
+        font-weight: 950;
+        background: linear-gradient(135deg, #2563eb, #4f46e5);
+        box-shadow: 0 18px 38px rgba(37,99,235,.25);
+    }
+
+    .btn-cancel-edit {
+        border: 0;
+        border-radius: 18px;
+        min-height: 56px;
+        padding: 13px 24px;
+        color: #334155;
+        font-weight: 950;
+        background: #f1f5f9;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .btn-cancel-edit:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+    .edit-warning {
+        border-radius: 18px;
+        padding: 14px 16px;
+        background: #ecfeff;
+        border: 1px solid #a5f3fc;
+        color: #155e75;
+        font-weight: 850;
+    }
+
+    @@media (max-width: 768px) {
+        .edit-hero,
+        .edit-panel-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="edit-page">
+    <section class="edit-hero mb-4">
+        <div class="edit-hero-inner">
+            <div>
+                <span class="edit-chip">
+                    <i class="bi bi-pencil-square"></i>
+                    Editar expediente
+                </span>
+
+                <h1 class="edit-title display-6">
+                    Editar Orden @Model.Id
+                </h1>
+
+                <div class="edit-subtitle">
+                    Actualiza cliente, proyecto, proceso y departamento emisor sin romper la trazabilidad.
+                </div>
+            </div>
+
+            <div class="edit-actions">
+                <a href="/HojaViajera/@Model.Id" class="edit-btn-white">
+                    <i class="bi bi-diagram-3"></i>
+                    Hoja Viajera Viva
+                </a>
+
+                <a href="/OrdenesFabricacion/Details/@Model.Id" class="edit-btn-white">
+                    <i class="bi bi-cpu"></i>
+                    Monitor Neural
+                </a>
+
+                <a asp-action="Index" class="edit-btn-white">
+                    <i class="bi bi-arrow-left"></i>
+                    Expedientes
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="edit-panel">
+        <div class="edit-panel-head">
+            <div>
+                <h5 class="edit-panel-title">
+                    <i class="bi bi-clipboard-check text-primary me-2"></i>
+                    Parámetros generales
+                </h5>
+                <div class="edit-panel-subtitle">
+                    Esta pantalla edita la cabecera de la OF. Las tareas se trabajan desde el Monitor Neural.
+                </div>
+            </div>
+
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                Estado: @Model.EstadoGlobal
+            </span>
+        </div>
+
+        <div class="edit-panel-body">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 fw-bold"></div>
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="FechaRegistro" />
+                <input type="hidden" asp-for="EstadoGlobal" />
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="edit-info">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="edit-info-label">Folio operativo</div>
+                                    <div class="edit-info-value">
+                                        @Model.Id
+                                    </div>
+                                    <div class="small text-muted fw-bold mt-1">
+                                        Registrada el @Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 text-md-end">
+                                    <div class="edit-info-label">Estado actual</div>
+                                    <div class="edit-info-value">
+                                        @Model.EstadoGlobal
+                                    </div>
+                                    <div class="small text-muted fw-bold mt-1">
+                                        Proceso: @Model.TipoProceso
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-ns" asp-for="ClienteId">Cliente asignado</label>
+                        <select asp-for="ClienteId" class="form-select form-select-ns" id="ClienteId" required onchange="filtrarProyectos()">
+                            <option value="">Selecciona cliente...</option>
+                            @foreach (var c in clientes)
+                            {
+                                if (c.Id == Model.ClienteId)
+                                {
+                                    <option value="@c.Id" selected>@c.Nombre</option>
+                                }
+                                else
+                                {
+                                    <option value="@c.Id">@c.Nombre</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="ClienteId" class="text-danger small fw-bold mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-ns" asp-for="ProyectoId">Proyecto asignado</label>
+                        <select asp-for="ProyectoId" class="form-select form-select-ns" id="ProyectoId" required>
+                            <option value="">Selecciona proyecto...</option>
+                            @foreach (var p in proyectos)
+                            {
+                                if (p.Id == Model.ProyectoId)
+                                {
+                                    <option value="@p.Id" data-cliente="@p.ClienteId" selected>@p.Nombre</option>
+                                }
+                                else
+                                {
+                                    <option value="@p.Id" data-cliente="@p.ClienteId">@p.Nombre</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="ProyectoId" class="text-danger small fw-bold mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-ns" asp-for="TipoProceso">Línea / proceso</label>
+                        <select asp-for="TipoProceso" class="form-select form-select-ns" required>
+                            @if (Model.TipoProceso == "NS Equipo")
+                            {
+                                <option value="NS Equipo" selected>NS Equipo</option>
+                            }
+                            else
+                            {
+                                <option value="NS Equipo">NS Equipo</option>
+                            }
+
+                            @if (Model.TipoProceso == "NS Fort")
+                            {
+                                <option value="NS Fort" selected>NS Fort</option>
+                            }
+                            else
+                            {
+                                <option value="NS Fort">NS Fort</option>
+                            }
+
+                            @if (Model.TipoProceso == "Ambos")
+                            {
+                                <option value="Ambos" selected>Ambos</option>
+                            }
+                            else
+                            {
+                                <option value="Ambos">Ambos</option>
+                            }
+                        </select>
+                        <span asp-validation-for="TipoProceso" class="text-danger small fw-bold mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-ns" asp-for="DepartamentoOrigen">Departamento emisor</label>
+                        <input asp-for="DepartamentoOrigen" class="form-control form-control-ns" />
+                        <span asp-validation-for="DepartamentoOrigen" class="text-danger small fw-bold mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="edit-warning">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            Editar aquí no recalcula las tareas existentes. Sirve para corregir datos generales de la orden.
+                            El editor de tareas debe manejar dependencias y timeline por separado.
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="d-flex justify-content-end gap-3 flex-wrap pt-2">
+                            <a asp-action="Index" class="btn-cancel-edit">
+                                Cancelar
+                            </a>
+
+                            <button type="submit" class="btn-save-edit">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                Guardar cambios
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            filtrarProyectos();
+        });
+
+        function filtrarProyectos() {
+            const clienteId = document.getElementById('ClienteId').value;
+            const proyectoSelect = document.getElementById('ProyectoId');
+            const proyectoActual = '@Model.ProyectoId';
+
+            const opciones = Array.from(proyectoSelect.querySelectorAll('option'));
+
+            opciones.forEach(op => {
+                if (!op.value) {
+                    op.hidden = false;
+                    return;
+                }
+
+                const clienteProyecto = op.getAttribute('data-cliente') || '';
+
+                if (!clienteId || clienteProyecto === clienteId || op.value === proyectoActual) {
+                    op.hidden = false;
+                } else {
+                    op.hidden = true;
+                }
+            });
+
+            const selected = proyectoSelect.options[proyectoSelect.selectedIndex];
+
+            if (selected && selected.hidden) {
+                proyectoSelect.value = '';
+            }
+        }
+    </script>
+}

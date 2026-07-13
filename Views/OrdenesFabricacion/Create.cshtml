@@ -1,0 +1,1229 @@
+﻿@{
+    ViewData["Title"] = "Crear Orden (OF)";
+    ViewData["ActiveMenu"] = "HojasViajeras";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .of-shell {
+        max-width: 1450px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .of-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        padding: 32px;
+        color: white;
+        background:
+            radial-gradient(circle at 92% 10%, rgba(34, 211, 238, .26), transparent 28%),
+            radial-gradient(circle at 14% 15%, rgba(129, 140, 248, .24), transparent 32%),
+            linear-gradient(135deg, #111827 0%, #172554 52%, #164e63 100%);
+        box-shadow: 0 20px 54px rgba(15, 23, 42, .24);
+    }
+
+    .of-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+        background-size: 34px 34px;
+        opacity: .35;
+        animation: moveGrid 18s linear infinite;
+    }
+
+    .of-hero::after {
+        content: "";
+        position: absolute;
+        right: -105px;
+        top: -90px;
+        width: 310px;
+        height: 310px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.10);
+        animation: floatHero 7s ease-in-out infinite alternate;
+    }
+
+    @@keyframes moveGrid {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 34px 34px;
+        }
+    }
+
+    @@keyframes floatHero {
+        from {
+            transform: translateY(0) scale(1);
+        }
+
+        to {
+            transform: translateY(18px) scale(1.05);
+        }
+    }
+
+    .of-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #dbeafe;
+        font-size: .73rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .08em;
+    }
+
+    .hero-title {
+        font-weight: 950;
+        letter-spacing: -1.4px;
+        line-height: 1.02;
+    }
+
+    .btn-white {
+        border: 0;
+        border-radius: 16px;
+        background: white;
+        color: #0f172a;
+        padding: 12px 17px;
+        font-weight: 950;
+        box-shadow: 0 18px 36px rgba(255,255,255,.12);
+        transition: all .18s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-white:hover {
+        color: #1d4ed8;
+        background: #eff6ff;
+        transform: translateY(-2px);
+    }
+
+    .of-card {
+        border-radius: 30px;
+        background: rgba(255,255,255,.94);
+        border: 1px solid rgba(226,232,240,.95);
+        box-shadow: 0 18px 48px rgba(15,23,42,.08);
+        overflow: hidden;
+        backdrop-filter: blur(14px);
+    }
+
+    .of-card-head {
+        padding: 22px 26px;
+        border-bottom: 1px solid #e2e8f0;
+        background: rgba(248,250,252,.75);
+    }
+
+    .of-card-title {
+        font-weight: 950;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .of-card-subtitle {
+        color: #64748b;
+        font-size: .88rem;
+        font-weight: 650;
+    }
+
+    .of-card-body {
+        padding: 26px;
+    }
+
+    .form-label-ns {
+        color: #475569;
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        font-weight: 950;
+        margin-bottom: 8px;
+    }
+
+    .form-control-ns,
+    .form-select-ns {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        background: #f8fafc !important;
+        min-height: 50px;
+        font-weight: 750;
+        box-shadow: none !important;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .form-control-ns:focus,
+    .form-select-ns:focus {
+        background: #fff !important;
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 5px rgba(99,102,241,.12) !important;
+    }
+
+    .alert-ns {
+        display: none;
+        border-radius: 20px;
+        padding: 16px 18px;
+        margin-bottom: 22px;
+        font-weight: 850;
+    }
+
+    .alert-ns.show {
+        display: block;
+    }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .soft-alert {
+        border-radius: 20px;
+        background: #ecfeff;
+        border: 1px solid #bae6fd;
+        color: #155e75;
+        padding: 14px 16px;
+        font-weight: 800;
+        font-size: .88rem;
+    }
+
+    .preview-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 20px;
+        background: #f8fafc;
+        padding: 18px;
+    }
+
+    .preview-title {
+        color: #0f172a;
+        font-weight: 950;
+    }
+
+    .preview-muted {
+        color: #64748b;
+        font-size: .86rem;
+        font-weight: 650;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: .72rem;
+        font-weight: 950;
+        background: #dbeafe;
+        color: #1d4ed8;
+        white-space: nowrap;
+    }
+
+    .route-card {
+        border-radius: 26px;
+        color: white;
+        padding: 24px;
+        min-height: 100%;
+        background:
+            radial-gradient(circle at top right, rgba(236,72,153,.34), transparent 30%),
+            radial-gradient(circle at bottom left, rgba(34,211,238,.20), transparent 34%),
+            linear-gradient(135deg, #25316d 0%, #12213f 55%, #0f172a 100%);
+        box-shadow: 0 18px 44px rgba(37,49,109,.24);
+    }
+
+    .route-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        font-size: 1.65rem;
+    }
+
+    .route-step {
+        border-radius: 18px;
+        background: rgba(255,255,255,.09);
+        border: 1px solid rgba(255,255,255,.13);
+        padding: 14px;
+        margin-bottom: 10px;
+    }
+
+    .route-step small {
+        color: rgba(255,255,255,.65);
+        font-weight: 700;
+    }
+
+    .task-editor {
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        background: white;
+        padding: 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 10px 26px rgba(15,23,42,.045);
+    }
+
+    .task-editor.custom-task {
+        border-color: #bfdbfe;
+        background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+    }
+
+    .task-num {
+        width: 38px;
+        height: 38px;
+        border-radius: 15px;
+        background: #e0e7ff;
+        color: #3730a3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 950;
+        flex: 0 0 auto;
+    }
+
+    .task-mini-input,
+    .task-mini-select {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        background: #f8fafc !important;
+        min-height: 42px;
+        font-weight: 750;
+        box-shadow: none !important;
+        font-size: .9rem;
+    }
+
+    .task-mini-input:focus,
+    .task-mini-select:focus {
+        background: #fff !important;
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 4px rgba(99,102,241,.10) !important;
+    }
+
+    .task-label {
+        color: #64748b;
+        font-size: .67rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .06em;
+        margin-bottom: 5px;
+    }
+
+    .btn-save-of {
+        border: 0;
+        border-radius: 18px;
+        min-height: 54px;
+        padding: 13px 22px;
+        color: white;
+        font-weight: 950;
+        background: linear-gradient(135deg, #2563eb, #4f46e5);
+        box-shadow: 0 18px 38px rgba(37,99,235,.28);
+        transition: all .18s ease;
+    }
+
+    .btn-save-of:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 22px 48px rgba(37,99,235,.38);
+    }
+
+    .btn-save-of:disabled {
+        opacity: .75;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-cancel-of {
+        border: 0;
+        border-radius: 18px;
+        min-height: 54px;
+        padding: 13px 22px;
+        color: #334155;
+        font-weight: 950;
+        background: #f1f5f9;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-cancel-of:hover {
+        color: #0f172a;
+        background: #e2e8f0;
+    }
+
+    .btn-add-task {
+        border: 0;
+        border-radius: 17px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        padding: 11px 15px;
+        font-weight: 950;
+    }
+
+    .btn-delete-task {
+        border: 0;
+        border-radius: 14px;
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 9px 12px;
+        font-weight: 950;
+    }
+
+    .btn-reset-task {
+        border: 0;
+        border-radius: 14px;
+        background: #f1f5f9;
+        color: #334155;
+        padding: 9px 12px;
+        font-weight: 950;
+    }
+
+    .empty-state {
+        padding: 30px 14px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    @@media (max-width: 992px) {
+        .of-hero {
+            padding: 24px;
+        }
+
+        .of-card-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="of-shell">
+    <div class="of-hero mb-4">
+        <div class="of-hero-content">
+            <div class="d-flex flex-column flex-xl-row justify-content-between gap-4 align-items-xl-end">
+                <div>
+                    <span class="hero-chip">
+                        <i class="bi bi-plus-circle"></i>
+                        Nueva hoja viajera
+                    </span>
+
+                    <h1 class="hero-title display-6 mt-3 mb-2">
+                        Crear Orden de Fabricación
+                    </h1>
+
+                    <p class="mb-0 text-white-50">
+                        Selecciona ruta, ajusta tareas, responsables y tiempos antes de crear la OF.
+                    </p>
+                </div>
+
+                <a href="/OrdenesFabricacion" class="btn-white">
+                    <i class="bi bi-arrow-left"></i>
+                    Regresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="of-card">
+                <div class="of-card-head">
+                    <h5 class="of-card-title">
+                        <i class="bi bi-clipboard-plus text-primary me-2"></i>
+                        Datos principales
+                    </h5>
+                    <div class="of-card-subtitle">
+                        La OF se crea con tus tareas editadas antes de guardarse.
+                    </div>
+                </div>
+
+                <div class="of-card-body">
+                    <div class="alert-ns alert-error" id="errorBox"></div>
+                    <div class="alert-ns alert-success" id="successBox"></div>
+
+                    <form id="formCrearOF" autocomplete="off">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label-ns" for="TipoProceso">Tipo de proceso</label>
+                                <select class="form-select form-select-ns" id="TipoProceso" required onchange="rutaCambio()">
+                                    <option value="">Selecciona tipo de proceso...</option>
+                                    <option value="NS Equipo">NS Equipo</option>
+                                    <option value="NS Fort">NS Fort</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-ns" for="DepartamentoOrigen">Departamento origen</label>
+                                <select class="form-select form-select-ns" id="DepartamentoOrigen" required onchange="actualizarVistaPrevia()">
+                                    <option value="">Selecciona origen...</option>
+                                    <option value="TI">TI</option>
+                                    <option value="Comercial">Comercial</option>
+                                    <option value="Almacen">Almacen</option>
+                                    <option value="Compras">Compras</option>
+                                    <option value="Contaduria">Contaduria</option>
+                                    <option value="ControlPresupuestal">ControlPresupuestal</option>
+                                    <option value="Logistica">Logistica</option>
+                                    <option value="Manufactura">Manufactura</option>
+                                    <option value="NS FORT">NS FORT</option>
+                                    <option value="PROVEEDOR">PROVEEDOR</option>
+                                    <option value="TESORERÍA">TESORERÍA</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-ns" for="ClienteId">Cliente</label>
+                                <select class="form-select form-select-ns" id="ClienteId" required onchange="clienteCambio()">
+                                    <option value="">Cargando clientes...</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label-ns" for="ProyectoId">Proyecto</label>
+                                <select class="form-select form-select-ns" id="ProyectoId" required onchange="actualizarVistaPrevia()">
+                                    <option value="">Cargando proyectos...</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="preview-box">
+                                    <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
+                                        <div>
+                                            <div class="preview-title">Vista previa de la OF</div>
+                                            <div class="preview-muted mt-1" id="previewTexto">
+                                                Selecciona cliente, proyecto y tipo de proceso.
+                                            </div>
+                                        </div>
+
+                                        <span class="pill" id="previewRuta">
+                                            Sin ruta
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="soft-alert">
+                                    <i class="bi bi-cpu-fill me-2"></i>
+                                    Puedes editar tareas, áreas, responsables, duraciones, evidencia y dependencias antes de crear la OF.
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-3 flex-wrap">
+                                    <a href="/OrdenesFabricacion" class="btn-cancel-of">
+                                        Cancelar
+                                    </a>
+
+                                    <button type="submit" class="btn-save-of" id="btnGuardarOF">
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+                                        Crear Orden (OF)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="of-card mt-4">
+                <div class="of-card-head d-flex justify-content-between gap-3 flex-wrap align-items-center">
+                    <div>
+                        <h5 class="of-card-title">
+                            <i class="bi bi-diagram-3 text-primary me-2"></i>
+                            Tareas que se crearán
+                        </h5>
+                        <div class="of-card-subtitle" id="subtituloTareas">
+                            Selecciona una ruta para cargar plantillas.
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-add-task" onclick="agregarTareaCustom()">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Agregar tarea
+                    </button>
+                </div>
+
+                <div class="of-card-body" id="contenedorTareas">
+                    <div class="empty-state">
+                        <i class="bi bi-diagram-3 fs-1 d-block mb-2"></i>
+                        Esperando selección de ruta.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="route-card">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="route-icon">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-black mb-1">Neurona de arranque</h5>
+                        <div class="small text-white-50 fw-semibold">
+                            Valida ruta, tareas y dependencias.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="route-step">
+                    <small>1. Siguiente OF</small>
+                    <div class="fw-bold mt-1" id="brainOF">Calculando...</div>
+                </div>
+
+                <div class="route-step">
+                    <small>2. Ruta</small>
+                    <div class="fw-bold mt-1" id="brainRuta">Pendiente de seleccionar</div>
+                </div>
+
+                <div class="route-step">
+                    <small>3. Tareas editables</small>
+                    <div class="fw-bold mt-1" id="brainPlantillas">0 tareas cargadas</div>
+                </div>
+
+                <div class="route-step mb-0">
+                    <small>4. Diagnóstico</small>
+                    <div class="fw-bold mt-1" id="brainDiagnostico">
+                        Selecciona ruta para revisar flujo.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let clientesCache = [];
+    let proyectosCache = [];
+    let tareasEditables = [];
+    let tareasOriginales = [];
+    let siguienteOF = '';
+
+    const rutas = {
+        datos: ['/OrdenesFabricacion/Datos', '/api/ordenesfabricacion'],
+        plantillas: ruta => [
+            `/OrdenesFabricacion/Plantillas/${encodeURIComponent(ruta)}`,
+            `/api/ordenesfabricacion/plantillas/${encodeURIComponent(ruta)}`
+        ],
+        crear: ['/OrdenesFabricacion/CrearDesdeJson', '/api/ordenesfabricacion']
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        aplicarSesionInicial();
+
+        await cargarOrdenesParaSiguienteId();
+        await cargarCatalogos();
+
+        actualizarVistaPrevia();
+
+        document.getElementById('formCrearOF').addEventListener('submit', crearOF);
+    });
+
+    async function fetchPrimeroDisponible(urls, options = {}) {
+        let ultimoError = null;
+
+        for (const url of urls) {
+            try {
+                const res = await fetch(url, options);
+                const data = await leerJsonSeguro(res);
+
+                if (res.ok) {
+                    return { res, data, url };
+                }
+
+                ultimoError = new Error(data.detalle || data.error || data.mensaje || `HTTP ${res.status} en ${url}`);
+            } catch (error) {
+                ultimoError = error;
+            }
+        }
+
+        throw ultimoError || new Error('No se pudo conectar.');
+    }
+
+    async function cargarOrdenesParaSiguienteId() {
+        try {
+            const { data } = await fetchPrimeroDisponible(rutas.datos, {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            const lista = Array.isArray(data) ? data : (data.ordenes || []);
+
+            const numeros = lista
+                .map(x => String(x.id || '').trim())
+                .map(x => Number(x.replace(/[^0-9]/g, '')))
+                .filter(x => Number.isFinite(x));
+
+            const max = numeros.length ? Math.max(...numeros) : 0;
+
+            siguienteOF = String(max + 1);
+            document.getElementById('brainOF').innerText = `OF ${siguienteOF}`;
+        } catch {
+            siguienteOF = String(Date.now());
+            document.getElementById('brainOF').innerText = `OF ${siguienteOF}`;
+        }
+    }
+
+    async function cargarCatalogos() {
+        await Promise.all([
+            cargarClientes(),
+            cargarProyectos()
+        ]);
+
+        pintarClientes();
+        pintarProyectos();
+
+        if (clientesCache.length || proyectosCache.length) {
+            mostrarSuccess(`Catálogos cargados: ${clientesCache.length} cliente(s), ${proyectosCache.length} proyecto(s).`);
+            setTimeout(limpiarSuccess, 1800);
+        }
+    }
+
+    async function cargarClientes() {
+        const select = document.getElementById('ClienteId');
+
+        try {
+            const res = await fetch('/CatalogosOrdenes/Clientes', {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            const data = await leerJsonSeguro(res);
+
+            if (!res.ok || data.ok === false) {
+                throw new Error(data.mensaje || data.detalle || `HTTP ${res.status}`);
+            }
+
+            clientesCache = Array.isArray(data.clientes) ? data.clientes : [];
+        } catch (error) {
+            clientesCache = [];
+            select.innerHTML = '<option value="">No se pudieron cargar clientes</option>';
+            mostrarError(`No se pudieron cargar clientes: ${error.message}`);
+        }
+    }
+
+    async function cargarProyectos() {
+        const select = document.getElementById('ProyectoId');
+
+        try {
+            const res = await fetch('/CatalogosOrdenes/Proyectos', {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            const data = await leerJsonSeguro(res);
+
+            if (!res.ok || data.ok === false) {
+                throw new Error(data.mensaje || data.detalle || `HTTP ${res.status}`);
+            }
+
+            proyectosCache = Array.isArray(data.proyectos) ? data.proyectos : [];
+        } catch (error) {
+            proyectosCache = [];
+            select.innerHTML = '<option value="">No se pudieron cargar proyectos</option>';
+            mostrarError(`No se pudieron cargar proyectos: ${error.message}`);
+        }
+    }
+
+    function pintarClientes() {
+        const select = document.getElementById('ClienteId');
+
+        if (!clientesCache.length) {
+            select.innerHTML = '<option value="">Sin clientes disponibles</option>';
+            return;
+        }
+
+        select.innerHTML = '<option value="">Selecciona cliente...</option>' +
+            clientesCache.map(c => `<option value="${escapeAttr(c.id)}">${escapeHtml(c.nombre)}</option>`).join('');
+    }
+
+    function pintarProyectos() {
+        const select = document.getElementById('ProyectoId');
+        const clienteId = document.getElementById('ClienteId').value;
+
+        let proyectos = [...proyectosCache];
+
+        if (clienteId) {
+            const filtrados = proyectos.filter(p => String(p.clienteId || '') === String(clienteId));
+
+            if (filtrados.length) {
+                proyectos = filtrados;
+            }
+        }
+
+        if (!proyectos.length) {
+            select.innerHTML = '<option value="">Sin proyectos disponibles</option>';
+            return;
+        }
+
+        select.innerHTML = '<option value="">Selecciona proyecto...</option>' +
+            proyectos.map(p => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.nombre)}</option>`).join('');
+    }
+
+    function clienteCambio() {
+        pintarProyectos();
+        actualizarVistaPrevia();
+    }
+
+    async function rutaCambio() {
+        actualizarVistaPrevia();
+        await cargarPlantillas();
+    }
+
+    async function cargarPlantillas() {
+        const ruta = document.getElementById('TipoProceso').value;
+        const cont = document.getElementById('contenedorTareas');
+
+        tareasEditables = [];
+        tareasOriginales = [];
+        document.getElementById('brainPlantillas').innerText = 'Cargando...';
+        document.getElementById('brainDiagnostico').innerText = 'Leyendo plantillas de la ruta.';
+
+        if (!ruta) {
+            cont.innerHTML = `
+                <div class="empty-state">
+                    <i class="bi bi-diagram-3 fs-1 d-block mb-2"></i>
+                    Esperando selección de ruta.
+                </div>`;
+            document.getElementById('brainPlantillas').innerText = '0 tareas cargadas';
+            return;
+        }
+
+        try {
+            const { data } = await fetchPrimeroDisponible(rutas.plantillas(ruta), {
+                headers: { 'Accept': 'application/json' }
+            });
+
+            const plantillas = Array.isArray(data) ? data : [];
+
+            tareasOriginales = plantillas
+                .slice()
+                .sort((a, b) => Number(a.ordenSecuencial ?? a.OrdenSecuencial ?? 0) - Number(b.ordenSecuencial ?? b.OrdenSecuencial ?? 0))
+                .map((p, i) => normalizarPlantillaATarea(p, i));
+
+            tareasEditables = JSON.parse(JSON.stringify(tareasOriginales));
+
+            renderTareasEditables();
+
+        } catch (error) {
+            cont.innerHTML = `
+                <div class="empty-state text-danger">
+                    <i class="bi bi-exclamation-triangle fs-1 d-block mb-2"></i>
+                    No se pudieron cargar plantillas.
+                    <div class="small mt-2">${escapeHtml(error.message)}</div>
+                </div>`;
+
+            document.getElementById('brainPlantillas').innerText = '0 tareas cargadas';
+            document.getElementById('brainDiagnostico').innerText = 'Revisa la configuración de plantillas.';
+        }
+    }
+
+    function normalizarPlantillaATarea(p, i) {
+        const id = String(p.id ?? p.Id ?? `TEMP_${i + 1}`);
+        const depende = p.dependeDe_ID ?? p.DependeDe_ID ?? '';
+
+        return {
+            uid: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + i),
+            plantillaId: id,
+            nombreTarea: String(p.nombreTarea ?? p.NombreTarea ?? 'Sin tarea'),
+            departamento: String(p.departamentoDefault ?? p.DepartamentoDefault ?? 'Sin departamento'),
+            usuarioAsignado: p.responsableEmail ?? p.ResponsableEmail ?? '',
+            duracionHoras: Number(p.duracionHoras ?? p.DuracionHoras ?? 1),
+            dependeDe_ID: depende ? String(depende) : '',
+            requiereEvidencia: Boolean(p.requiereEvidencia ?? p.RequiereEvidencia),
+            fase: String(p.fase ?? p.Fase ?? 'Sin fase'),
+            custom: false
+        };
+    }
+
+    function renderTareasEditables() {
+        const cont = document.getElementById('contenedorTareas');
+
+        if (!tareasEditables.length) {
+            cont.innerHTML = `
+                <div class="empty-state text-warning">
+                    <i class="bi bi-exclamation-circle fs-1 d-block mb-2"></i>
+                    No hay tareas para esta ruta. Puedes agregar una manual.
+                </div>`;
+
+            document.getElementById('subtituloTareas').innerText = '0 tareas configuradas.';
+            document.getElementById('brainPlantillas').innerText = '0 tareas cargadas';
+            document.getElementById('brainDiagnostico').innerText = 'Agrega tareas manuales o revisa plantillas.';
+            return;
+        }
+
+        cont.innerHTML = tareasEditables.map((t, i) => renderTareaEditor(t, i)).join('');
+
+        document.getElementById('subtituloTareas').innerText = `${tareasEditables.length} tarea(s) editable(s) para esta OF.`;
+        document.getElementById('brainPlantillas').innerText = `${tareasEditables.length} tareas editables`;
+
+        const raices = tareasEditables.filter(t => !t.dependeDe_ID || !tareasEditables.some(x => x.plantillaId === t.dependeDe_ID));
+
+        document.getElementById('brainDiagnostico').innerText =
+            raices.length > 0
+                ? `${raices.length} tarea(s) se liberarán al crear la OF.`
+                : 'No se detectó tarea raíz; revisa dependencias.';
+    }
+
+    function renderTareaEditor(t, i) {
+        const opcionesDependencia = [
+            `<option value="">Tarea raíz / sin dependencia</option>`,
+            ...tareasEditables
+                .filter(x => x.uid !== t.uid)
+                .map(x => `<option value="${escapeAttr(x.plantillaId)}" ${x.plantillaId === t.dependeDe_ID ? 'selected' : ''}>${escapeHtml(x.plantillaId)} · ${escapeHtml(x.nombreTarea)}</option>`)
+        ].join('');
+
+        return `
+            <div class="task-editor ${t.custom ? 'custom-task' : ''}" data-uid="${escapeAttr(t.uid)}">
+                <div class="d-flex gap-3 align-items-start mb-3">
+                    <div class="task-num">${i + 1}</div>
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between gap-2 flex-wrap">
+                            <div>
+                                <div class="fw-black">${escapeHtml(t.nombreTarea || 'Nueva tarea')}</div>
+                                <div class="small text-muted">
+                                    Plantilla: <b>${escapeHtml(t.plantillaId)}</b>
+                                    ${t.custom ? ' · Manual' : ''}
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn-reset-task" onclick="duplicarTarea('${escapeAttr(t.uid)}')">
+                                    <i class="bi bi-copy"></i>
+                                </button>
+
+                                <button type="button" class="btn-delete-task" onclick="quitarTarea('${escapeAttr(t.uid)}')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="task-label">Nombre tarea</div>
+                        <input class="form-control task-mini-input" value="${escapeAttr(t.nombreTarea)}" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'nombreTarea', this.value)">
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="task-label">Área</div>
+                        <select class="form-select task-mini-select" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'departamento', this.value)">
+                            ${opcionesDepartamento(t.departamento)}
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="task-label">Duración horas</div>
+                        <input type="number" min="0.1" step="0.1" class="form-control task-mini-input" value="${escapeAttr(t.duracionHoras)}" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'duracionHoras', this.value)">
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="task-label">Responsable correo</div>
+                        <input class="form-control task-mini-input" placeholder="correo@empresa.com" value="${escapeAttr(t.usuarioAsignado || '')}" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'usuarioAsignado', this.value)">
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="task-label">Fase</div>
+                        <input class="form-control task-mini-input" value="${escapeAttr(t.fase || '')}" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'fase', this.value)">
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="task-label">Evidencia</div>
+                        <select class="form-select task-mini-select" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'requiereEvidencia', this.value)">
+                            <option value="false" ${!t.requiereEvidencia ? 'selected' : ''}>No requiere</option>
+                            <option value="true" ${t.requiereEvidencia ? 'selected' : ''}>Requiere</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="task-label">Depende de</div>
+                        <select class="form-select task-mini-select" onchange="actualizarTarea('${escapeAttr(t.uid)}', 'dependeDe_ID', this.value)">
+                            ${opcionesDependencia}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function opcionesDepartamento(valorActual) {
+        const departamentos = [
+            'TI',
+            'Comercial',
+            'Almacen',
+            'Compras',
+            'Contaduria',
+            'ControlPresupuestal',
+            'Logistica',
+            'Manufactura',
+            'NS FORT',
+            'PROVEEDOR',
+            'TESORERÍA'
+        ];
+
+        return departamentos.map(d =>
+            `<option value="${escapeAttr(d)}" ${normalizarDepartamento(d) === normalizarDepartamento(valorActual) ? 'selected' : ''}>${escapeHtml(d)}</option>`
+        ).join('');
+    }
+
+    function actualizarTarea(uid, campo, valor) {
+        const tarea = tareasEditables.find(t => t.uid === uid);
+        if (!tarea) return;
+
+        if (campo === 'duracionHoras') {
+            tarea[campo] = Math.max(0.1, Number(valor || 1));
+        } else if (campo === 'requiereEvidencia') {
+            tarea[campo] = valor === 'true';
+        } else {
+            tarea[campo] = valor;
+        }
+
+        renderTareasEditables();
+    }
+
+    function quitarTarea(uid) {
+        tareasEditables = tareasEditables.filter(t => t.uid !== uid);
+        renderTareasEditables();
+    }
+
+    function duplicarTarea(uid) {
+        const tarea = tareasEditables.find(t => t.uid === uid);
+        if (!tarea) return;
+
+        const copia = JSON.parse(JSON.stringify(tarea));
+        copia.uid = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+        copia.plantillaId = `CUSTOM_${Date.now()}`;
+        copia.nombreTarea = `${copia.nombreTarea} copia`;
+        copia.custom = true;
+
+        const index = tareasEditables.findIndex(t => t.uid === uid);
+        tareasEditables.splice(index + 1, 0, copia);
+
+        renderTareasEditables();
+    }
+
+    function agregarTareaCustom() {
+        const nuevoId = `CUSTOM_${Date.now()}`;
+
+        tareasEditables.push({
+            uid: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+            plantillaId: nuevoId,
+            nombreTarea: 'Paso Adicional',
+            departamento: document.getElementById('DepartamentoOrigen').value || 'TI',
+            usuarioAsignado: '',
+            duracionHoras: 1,
+            dependeDe_ID: tareasEditables.length ? tareasEditables[tareasEditables.length - 1].plantillaId : '',
+            requiereEvidencia: false,
+            fase: 'TAREAS EXTRA',
+            custom: true
+        });
+
+        renderTareasEditables();
+    }
+
+    async function crearOF(e) {
+        e.preventDefault();
+        limpiarMensajes();
+
+        const btn = document.getElementById('btnGuardarOF');
+
+        const tipoProceso = document.getElementById('TipoProceso').value;
+        const departamentoOrigen = document.getElementById('DepartamentoOrigen').value;
+        const clienteId = Number(document.getElementById('ClienteId').value);
+        const proyectoId = Number(document.getElementById('ProyectoId').value);
+
+        if (!tipoProceso || !departamentoOrigen || !clienteId || !proyectoId) {
+            mostrarError('Completa tipo de proceso, departamento, cliente y proyecto.');
+            return;
+        }
+
+        if (!tareasEditables.length) {
+            mostrarError('No hay tareas para crear la OF. Carga una ruta o agrega tareas manuales.');
+            return;
+        }
+
+        const invalidas = tareasEditables.filter(t => !t.nombreTarea || !t.departamento || Number(t.duracionHoras) <= 0);
+
+        if (invalidas.length) {
+            mostrarError('Hay tareas incompletas. Revisa nombre, área y duración.');
+            return;
+        }
+
+        if (!siguienteOF) {
+            await cargarOrdenesParaSiguienteId();
+        }
+
+        const tareas = tareasEditables.map(t => ({
+            plantillaId: String(t.plantillaId),
+            nombreTarea: String(t.nombreTarea),
+            departamento: String(t.departamento),
+            usuarioAsignado: t.usuarioAsignado ? String(t.usuarioAsignado) : null,
+            duracionHoras: Number(t.duracionHoras || 1),
+            dependeDe_ID: t.dependeDe_ID ? String(t.dependeDe_ID) : null,
+            requiereEvidencia: Boolean(t.requiereEvidencia),
+            fase: t.fase ? String(t.fase) : null
+        }));
+
+        const payload = {
+            id: siguienteOF,
+            clienteId,
+            proyectoId,
+            tipoProceso,
+            departamentoOrigen,
+            tareas
+        };
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creando OF...';
+
+        try {
+            const { data } = await fetchPrimeroDisponible(rutas.crear, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            mostrarSuccess(data.mensaje || `OF ${data.id || siguienteOF} creada correctamente.`);
+
+            setTimeout(() => {
+                window.location.href = '/OrdenesFabricacion';
+            }, 900);
+
+        } catch (error) {
+            mostrarError(`No se pudo crear la OF: ${error.message}`);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Crear Orden (OF)';
+        }
+    }
+
+    function aplicarSesionInicial() {
+        try {
+            const raw = localStorage.getItem('erp_session');
+            if (!raw) return;
+
+            const session = JSON.parse(raw);
+            const departamento = session.departamento || session.Departamento || '';
+
+            const select = document.getElementById('DepartamentoOrigen');
+
+            if (select && departamento) {
+                const normalizado = normalizarDepartamento(departamento);
+
+                [...select.options].forEach(option => {
+                    if (normalizarDepartamento(option.value) === normalizado) {
+                        option.selected = true;
+                    }
+                });
+            }
+        } catch {
+        }
+    }
+
+    function actualizarVistaPrevia() {
+        const tipo = document.getElementById('TipoProceso')?.value || '';
+        const depto = document.getElementById('DepartamentoOrigen')?.value || '';
+        const cliente = textoSeleccionado('ClienteId');
+        const proyecto = textoSeleccionado('ProyectoId');
+
+        document.getElementById('previewRuta').innerText = tipo || 'Sin ruta';
+        document.getElementById('brainRuta').innerText = tipo || 'Pendiente de seleccionar';
+
+        document.getElementById('previewTexto').innerText =
+            `${cliente || 'Sin cliente'} · ${proyecto || 'Sin proyecto'} · ${tipo || 'Sin tipo'} · origen ${depto || 'Sin origen'}`;
+    }
+
+    async function leerJsonSeguro(res) {
+        const text = await res.text();
+
+        if (!text) return {};
+
+        try {
+            return JSON.parse(text);
+        } catch {
+            return {
+                mensaje: text.substring(0, 500)
+            };
+        }
+    }
+
+    function textoSeleccionado(id) {
+        const select = document.getElementById(id);
+        if (!select || !select.value) return '';
+
+        return select.options[select.selectedIndex]?.text || '';
+    }
+
+    function mostrarError(mensaje) {
+        const box = document.getElementById('errorBox');
+        box.innerText = mensaje;
+        box.classList.add('show');
+    }
+
+    function mostrarSuccess(mensaje) {
+        const box = document.getElementById('successBox');
+        box.innerText = mensaje;
+        box.classList.add('show');
+    }
+
+    function limpiarSuccess() {
+        const box = document.getElementById('successBox');
+        box.innerText = '';
+        box.classList.remove('show');
+    }
+
+    function limpiarMensajes() {
+        const errorBox = document.getElementById('errorBox');
+        const successBox = document.getElementById('successBox');
+
+        errorBox.innerText = '';
+        errorBox.classList.remove('show');
+
+        successBox.innerText = '';
+        successBox.classList.remove('show');
+    }
+
+    function normalizarDepartamento(value) {
+        return String(value || '')
+            .trim()
+            .toUpperCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^A-Z0-9]/g, '');
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+    }
+
+    function escapeAttr(value) {
+        return escapeHtml(value);
+    }
+</script>
+}

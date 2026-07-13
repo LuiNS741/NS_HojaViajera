@@ -1,0 +1,148 @@
+@model NS_ERP.Models.Usuario
+
+@{
+    ViewData["Title"] = "Nuevo Usuario";
+    ViewData["ActiveMenu"] = "Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none text-muted small fw-semibold mb-2 d-inline-block">
+        <i class="bi bi-arrow-left me-1"></i>Regresar a Usuarios
+    </a>
+    <h3 class="fw-bolder m-0" style="color: var(--ns-primary); letter-spacing: -0.5px;">Registrar Colaborador</h3>
+</div>
+
+<div class="row">
+    <div class="col-12 col-xl-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small py-2"></div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold text-dark mb-4 border-bottom pb-2">Información de Cuenta</h6>
+
+                            <div class="mb-3">
+                                <label asp-for="Nombre" class="form-label text-muted small text-uppercase fw-bold">Nombre Completo</label>
+                                <input asp-for="Nombre" class="form-control bg-light border-0 rounded-3" placeholder="Ej. Juan Pérez" required autocomplete="off" />
+                                <span asp-validation-for="Nombre" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Correo" class="form-label text-muted small text-uppercase fw-bold">Correo Electrónico</label>
+                                <input asp-for="Correo" type="email" class="form-control bg-light border-0 rounded-3" placeholder="usuario@nsgroup.com.mx" required autocomplete="off" />
+                                <span asp-validation-for="Correo" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Rol" class="form-label text-muted small text-uppercase fw-bold">Perfil</label>
+                                <select asp-for="Rol" class="form-select bg-light border-0 rounded-3 fw-medium">
+                                    <option value="Usuario">Usuario de área</option>
+                                    <option value="JefeArea">Jefe de área</option>
+                                    <option value="Gerencia">Gerencia / Dirección</option>
+                                    <option value="TI">Administrador TI</option>
+                                    <option value="Consulta">Solo consulta</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Departamento" class="form-label text-muted small text-uppercase fw-bold">Departamento / Área</label>
+                                <select asp-for="Departamento" class="form-select bg-light border-0 rounded-3 fw-medium" asp-items="ViewBag.Departamentos" required>
+                                    <option value="">-- Selecciona el Área --</option>
+                                </select>
+                                <span asp-validation-for="Departamento" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <input type="hidden" asp-for="Password" value="123" />
+                            <input type="hidden" asp-for="EsActivo" value="true" />
+                            <div class="alert alert-info py-2 small mb-0 rounded-3">
+                                <i class="bi bi-info-circle-fill me-1"></i> La contraseña temporal será <strong>123</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold text-dark mb-4 border-bottom pb-2">Permisos y Accesos (OF)</h6>
+
+                            <div class="bg-light rounded-3 p-3 mb-3 border">
+                                <div class="form-check form-switch d-flex align-items-center mb-0">
+                                    <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" asp-for="PuedeAltaOF" style="width: 2.5em; height: 1.25em;">
+                                    <label class="form-check-label fw-bold text-dark" asp-for="PuedeAltaOF">
+                                        Creación de Ordenes (Alta)<br>
+                                        <span class="text-muted fw-normal" style="font-size:0.8rem;">Permite iniciar nuevos flujos de trabajo en el sistema.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-light rounded-3 p-3 mb-3 border">
+                                <div class="form-check form-switch d-flex align-items-center mb-0">
+                                    <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" asp-for="PuedeCancelarOF" style="width: 2.5em; height: 1.25em;">
+                                    <label class="form-check-label fw-bold text-dark" asp-for="PuedeCancelarOF">
+                                        Cancelación de Ordenes<br>
+                                        <span class="text-muted fw-normal" style="font-size:0.8rem;">Permite cerrar o abortar órdenes de fabricación activas.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-light rounded-3 p-3 mb-3 border">
+                                <div class="form-check form-switch d-flex align-items-center mb-0">
+                                    <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" asp-for="PuedeVerMetricas" style="width: 2.5em; height: 1.25em;">
+                                    <label class="form-check-label fw-bold text-dark" asp-for="PuedeVerMetricas">
+                                        Ver métricas y cuellos de botella<br>
+                                        <span class="text-muted fw-normal" style="font-size:0.8rem;">Permite revisar reportes operativos.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-light rounded-3 p-3 mb-3 border">
+                                <div class="form-check form-switch d-flex align-items-center mb-0">
+                                    <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" asp-for="PuedeConfigurarAlertas" style="width: 2.5em; height: 1.25em;">
+                                    <label class="form-check-label fw-bold text-dark" asp-for="PuedeConfigurarAlertas">
+                                        Configurar alertas y escalamiento<br>
+                                        <span class="text-muted fw-normal" style="font-size:0.8rem;">Permite modificar correos, jefes de área y reglas de notificación.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-light rounded-3 p-3 mb-3 border">
+                                <div class="form-check form-switch d-flex align-items-center mb-0">
+                                    <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" asp-for="EsJefeDepartamento" style="width: 2.5em; height: 1.25em;">
+                                    <label class="form-check-label fw-bold text-dark" asp-for="EsJefeDepartamento">
+                                        Jefe de área<br>
+                                        <span class="text-muted fw-normal" style="font-size:0.8rem;">Recibe escalamiento de tareas vencidas de su departamento.</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-light rounded-3 p-3 border">
+                                <div class="form-check form-switch d-flex align-items-center mb-0">
+                                    <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" asp-for="RecibeEscalamiento" style="width: 2.5em; height: 1.25em;">
+                                    <label class="form-check-label fw-bold text-dark" asp-for="RecibeEscalamiento">
+                                        Recibe escalamiento<br>
+                                        <span class="text-muted fw-normal" style="font-size:0.8rem;">Incluye al usuario en correos molestos por atraso.</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 p-4 pt-0">
+                            <button type="submit" class="btn text-white fw-bold px-4 py-2 rounded-3 w-100 shadow-sm" style="background: var(--ns-accent);">
+                                <i class="bi bi-person-check-fill me-2"></i>Guardar Usuario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

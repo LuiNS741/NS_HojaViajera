@@ -1,0 +1,66 @@
+﻿@model NS_ERP.Models.Departamento
+
+@{
+    ViewData["Title"] = "Editar Departamento";
+    ViewData["ActiveMenu"] = "Departamentos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none text-muted small fw-semibold mb-2 d-inline-block">
+        <i class="bi bi-arrow-left me-1"></i>Regresar al catálogo
+    </a>
+    <h3 class="fw-bolder m-0" style="color: var(--ns-primary); letter-spacing: -0.5px;">Editar Área</h3>
+    <p class="text-muted m-0 small mt-1">Configura quién recibe las alertas y escalamiento de tareas vencidas.</p>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small py-2"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="Nombre" class="form-label text-muted small text-uppercase fw-bold m-0">Nombre del Departamento</label>
+                            <span class="badge bg-light text-secondary border px-2 py-1 rounded-2">ID: @Model.Id</span>
+                        </div>
+                        <input asp-for="Nombre" class="form-control form-control-lg bg-light border-0 rounded-3 fs-6" placeholder="Nombre" required autocomplete="off" />
+                        <span asp-validation-for="Nombre" class="text-danger small fw-semibold mt-1 d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="JefeCorreo" class="form-label text-muted small text-uppercase fw-bold">Jefe / responsable del área</label>
+                        <select asp-for="JefeCorreo" class="form-select bg-light border-0 rounded-3" asp-items="ViewBag.UsuariosJefe"></select>
+                        <div class="form-text">Este correo recibirá escalamiento cuando una tarea del área se atrase. También se marcará como jefe de área en usuarios.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CorreosEscalamiento" class="form-label text-muted small text-uppercase fw-bold">Correos adicionales de escalamiento</label>
+                        <textarea asp-for="CorreosEscalamiento" class="form-control bg-light border-0 rounded-3" rows="4" placeholder="gerencia@nsgroup.com.mx, direccion@nsgroup.com.mx"></textarea>
+                        <div class="form-text">Puedes separar correos con coma, punto y coma o saltos de línea.</div>
+                    </div>
+
+                    <div class="alert alert-info rounded-3 small">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Las notificaciones automáticas tomarán estos datos cuando una tarea vencida requiera escalar al jefe o a gerencia.
+                    </div>
+
+                    <div class="d-flex gap-2 pt-2">
+                        <button type="submit" class="btn btn-primary fw-bold px-4 rounded-3 w-100">
+                            <i class="bi bi-check-circle me-2"></i>Actualizar Configuración
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

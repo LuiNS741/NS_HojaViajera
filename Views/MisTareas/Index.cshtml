@@ -1,0 +1,1477 @@
+@{
+    ViewData["Title"] = "Mi Bandeja";
+    ViewData["ActiveMenu"] = "MisTareas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@Html.AntiForgeryToken()
+
+<style>
+    .work-shell {
+        max-width: 1460px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .work-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 32px;
+        padding: 30px;
+        color: white;
+        background: radial-gradient(circle at 92% 10%, rgba(34, 211, 238, .24), transparent 28%), radial-gradient(circle at 14% 15%, rgba(129, 140, 248, .22), transparent 32%), linear-gradient(135deg, #111827 0%, #172554 52%, #164e63 100%);
+        box-shadow: 0 20px 54px rgba(15, 23, 42, .24);
+    }
+
+        .work-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+            background-size: 34px 34px;
+            opacity: .35;
+            animation: moveGrid 18s linear infinite;
+        }
+
+        .work-hero::after {
+            content: "";
+            position: absolute;
+            right: -105px;
+            top: -90px;
+            width: 310px;
+            height: 310px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .10);
+            animation: floatHero 7s ease-in-out infinite alternate;
+        }
+
+    @@keyframes moveGrid {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 34px 34px;
+        }
+    }
+
+    @@keyframes floatHero {
+        from {
+            transform: translateY(0) scale(1);
+        }
+
+        to {
+            transform: translateY(18px) scale(1.05);
+        }
+    }
+
+    .work-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .18);
+        color: #dbeafe;
+        font-size: .73rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .08em;
+    }
+
+    .hero-title {
+        font-weight: 950;
+        letter-spacing: -1.4px;
+        line-height: 1.02;
+    }
+
+    .btn-white {
+        border: 0;
+        border-radius: 16px;
+        background: white;
+        color: #0f172a;
+        padding: 12px 17px;
+        font-weight: 950;
+        box-shadow: 0 18px 36px rgba(255, 255, 255, .12);
+        transition: all .18s ease;
+    }
+
+        .btn-white:hover {
+            color: #1d4ed8;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+    .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        padding: 22px;
+        background: rgba(255,255,255,.92);
+        border: 1px solid rgba(226, 232, 240, .95);
+        box-shadow: 0 16px 40px rgba(15, 23, 42, .07);
+        min-height: 136px;
+        backdrop-filter: blur(14px);
+    }
+
+        .kpi-card::after {
+            content: "";
+            position: absolute;
+            right: -38px;
+            top: -48px;
+            width: 118px;
+            height: 118px;
+            border-radius: 999px;
+            background: var(--soft, #dbeafe);
+            opacity: .85;
+        }
+
+    .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        background: var(--main, #2563eb);
+        font-size: 1.2rem;
+        box-shadow: 0 14px 30px rgba(37, 99, 235, .22);
+    }
+
+    .kpi-value {
+        font-size: 2.1rem;
+        font-weight: 950;
+        letter-spacing: -1px;
+        color: #0f172a;
+        line-height: 1;
+    }
+
+    .kpi-label {
+        color: #64748b;
+        font-size: .70rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+    }
+
+    .panel,
+    .filters-card {
+        border-radius: 28px;
+        background: rgba(255,255,255,.92);
+        border: 1px solid rgba(226,232,240,.95);
+        box-shadow: 0 16px 40px rgba(15, 23, 42, .07);
+        overflow: hidden;
+        backdrop-filter: blur(14px);
+    }
+
+    .panel-head {
+        padding: 19px 22px;
+        border-bottom: 1px solid #e2e8f0;
+        background: rgba(248,250,252,.72);
+    }
+
+    .panel-title {
+        font-weight: 950;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .panel-subtitle {
+        color: #64748b;
+        font-size: .84rem;
+        font-weight: 600;
+    }
+
+    .filters-card {
+        padding: 16px;
+    }
+
+    .filter-input {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 15px !important;
+        background: #f8fafc !important;
+        height: 46px;
+        font-weight: 800;
+        box-shadow: none !important;
+    }
+
+        .filter-input:focus {
+            background: #fff !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 5px rgba(99, 102, 241, .11) !important;
+        }
+
+    .task-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 18px;
+        background: #ffffff;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .05);
+        margin-bottom: 14px;
+        transition: all .18s ease;
+    }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 42px rgba(15, 23, 42, .09);
+        }
+
+        .task-card.vencida {
+            border-color: #fecaca;
+            background: linear-gradient(135deg, #ffffff 0%, #fff8f8 100%);
+        }
+
+        .task-card.bloqueada {
+            opacity: .72;
+            background: #f8fafc;
+        }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: .72rem;
+        font-weight: 950;
+        background: #f1f5f9;
+        color: #475569;
+        white-space: nowrap;
+    }
+
+    .pill-green {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .pill-red {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .pill-yellow {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .pill-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .pill-indigo {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .pill-gray {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .risk-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        overflow: hidden;
+    }
+
+        .risk-bar > div {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #22c55e, #f59e0b, #dc2626);
+            transition: width .25s ease;
+        }
+
+    .btn-action {
+        border: 0;
+        border-radius: 14px;
+        padding: 9px 12px;
+        font-weight: 950;
+        transition: all .18s ease;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-action:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .btn-detail {
+        background: #eef2ff;
+        color: #3730a3;
+        display: block;
+        text-align: center;
+    }
+
+        .btn-detail:hover {
+            color: #312e81;
+        }
+
+    .btn-start {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .btn-assign {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .btn-comment {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .btn-complete {
+        background: linear-gradient(135deg, #16a34a, #059669);
+        color: white;
+        box-shadow: 0 12px 26px rgba(22, 163, 74, .22);
+    }
+
+    .brain-panel {
+        min-height: 100%;
+        border-radius: 28px;
+        color: white;
+        padding: 22px;
+        background: radial-gradient(circle at top right, rgba(236, 72, 153, .34), transparent 30%), radial-gradient(circle at bottom left, rgba(34, 211, 238, .20), transparent 34%), linear-gradient(135deg, #25316d 0%, #12213f 55%, #0f172a 100%);
+        box-shadow: 0 18px 44px rgba(37, 49, 109, .24);
+        overflow: hidden;
+        position: sticky;
+        top: 98px;
+    }
+
+    .brain-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .18);
+        font-size: 1.65rem;
+    }
+
+    .brain-box,
+    .area-mini {
+        border-radius: 19px;
+        background: rgba(255, 255, 255, .09);
+        border: 1px solid rgba(255, 255, 255, .13);
+        padding: 14px;
+    }
+
+    .area-mini {
+        margin-bottom: 10px;
+    }
+
+    .empty-state {
+        padding: 42px 16px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .modal-control {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 15px !important;
+        background: #f8fafc !important;
+        font-weight: 750;
+        box-shadow: none !important;
+    }
+
+        .modal-control:focus {
+            background: #fff !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 5px rgba(99, 102, 241, .12) !important;
+        }
+
+    .ns-modal[hidden] {
+        display: none !important;
+    }
+
+    .ns-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, .52);
+        backdrop-filter: blur(8px);
+    }
+
+    .ns-modal-card {
+        width: min(760px, 100%);
+        max-height: calc(100vh - 60px);
+        overflow: auto;
+        border-radius: 26px;
+        background: white;
+        box-shadow: 0 34px 90px rgba(15, 23, 42, .42);
+    }
+
+    .ns-modal-head {
+        padding: 22px 24px;
+        border-bottom: 1px solid #e2e8f0;
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .ns-modal-body {
+        padding: 24px;
+    }
+
+    .ns-modal-foot {
+        padding: 0 24px 24px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .ns-close {
+        border: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 14px;
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 950;
+    }
+
+    .toast-lite {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 10000;
+        min-width: 290px;
+        max-width: 460px;
+        padding: 16px 18px;
+        border-radius: 20px;
+        color: white;
+        box-shadow: 0 22px 60px rgba(15, 23, 42, .28);
+        display: none;
+        font-weight: 800;
+    }
+
+        .toast-lite.show {
+            display: block;
+            animation: toastIn .18s ease-out;
+        }
+
+        .toast-lite.success {
+            background: linear-gradient(135deg, #16a34a, #059669);
+        }
+
+        .toast-lite.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .toast-lite.error {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+        }
+
+    @@keyframes toastIn {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 1200px) {
+        .brain-panel {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 992px) {
+        .task-actions {
+            margin-top: 16px;
+        }
+    }
+</style>
+
+<div class="work-shell">
+    <div class="work-hero mb-4">
+        <div class="work-hero-content">
+            <div class="d-flex flex-column flex-xl-row justify-content-between gap-4 align-items-xl-end">
+                <div>
+                    <span class="hero-chip">
+                        <i class="bi bi-person-workspace"></i>
+                        Bandeja operativa
+                    </span>
+
+                    <h1 class="hero-title display-6 mt-3 mb-2">
+                        Mi trabajo pendiente
+                    </h1>
+
+                    <p class="mb-0 text-white-50">
+                        Asigna responsables, registra avances, sube evidencia y cierra tareas para que el flujo avance solo.
+                    </p>
+                </div>
+
+                <button type="button" class="btn btn-white" onclick="cargarBandeja(this)">
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Actualizar bandeja
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#2563eb;--soft:#dbeafe;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiTotal">0</div>
+                        <div class="kpi-label mt-2">Tareas visibles</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-list-task"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Asignadas a ti, tu área o vista global.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#f59e0b;--soft:#fef3c7;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiProceso">0</div>
+                        <div class="kpi-label mt-2">En proceso</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-lightning-charge"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Actividades ya iniciadas.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#dc2626;--soft:#fee2e2;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiVencidas">0</div>
+                        <div class="kpi-label mt-2">Vencidas</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-alarm-fill"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Necesitan atención inmediata.</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card" style="--main:#4f46e5;--soft:#e0e7ff;">
+                <div class="d-flex justify-content-between align-items-start position-relative z-1">
+                    <div>
+                        <div class="kpi-value" id="kpiRiesgo">0%</div>
+                        <div class="kpi-label mt-2">Riesgo promedio</div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-cpu-fill"></i></div>
+                </div>
+                <div class="small text-muted mt-3 position-relative z-1">Lectura de neurona operativa.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <div class="filters-card">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-5">
+                        <input type="search" id="txtBuscar" name="busqueda_mi_bandeja_no_autofill" class="form-control filter-input" placeholder="Buscar OF, cliente, proyecto, tarea..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other">
+                    </div>
+
+                    <div class="col-lg-3">
+                        <select id="selEstatus" class="form-select filter-input" onchange="renderTareas()">
+                            <option value="">Todos los estatus</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En Proceso">En Proceso</option>
+                            <option value="Bloqueada">Bloqueada</option>
+                            <option value="Vencida">Vencida</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <select id="selRiesgo" class="form-select filter-input" onchange="renderTareas()">
+                            <option value="">Todo riesgo</option>
+                            <option value="Crítico">Crítico</option>
+                            <option value="Alto">Alto</option>
+                            <option value="Medio">Medio</option>
+                            <option value="Bajo">Bajo</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2">
+                        <select id="selOrden" class="form-select filter-input" onchange="renderTareas()">
+                            <option value="riesgo">Riesgo</option>
+                            <option value="vencimiento">Vencimiento</option>
+                            <option value="of">OF</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel mt-4">
+                <div class="panel-head d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="bi bi-kanban text-primary me-2"></i>
+                            Tareas de trabajo
+                        </h5>
+                        <div class="panel-subtitle" id="subtituloTareas">
+                            Cargando tareas...
+                        </div>
+                    </div>
+
+                    <span class="pill pill-blue" id="ultimaActualizacion">Sin actualizar</span>
+                </div>
+
+                <div class="p-3" id="contenedorTareas">
+                    <div class="empty-state">
+                        <div class="spinner-border spinner-border-sm me-2"></div>
+                        Cargando bandeja...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="brain-panel">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="brain-icon">
+                        <i class="bi bi-cpu-fill"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-black mb-1">Neurona de trabajo</h5>
+                        <div class="small text-white-50 fw-semibold">
+                            Prioriza lo que debes atender primero.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="brain-box mb-3">
+                    <div class="small text-white-50 fw-bold text-uppercase mb-1">Usuario</div>
+                    <div class="fw-bold" id="brainUsuario">Cargando...</div>
+                    <div class="small text-white-50" id="brainDepto">Cargando...</div>
+                </div>
+
+                <div class="brain-box mb-3">
+                    <div class="small text-white-50 fw-bold text-uppercase mb-1">Diagnóstico</div>
+                    <div class="fw-semibold" id="brainDiagnostico">Esperando datos...</div>
+                </div>
+
+                <div class="small text-white-50 fw-bold text-uppercase mb-2">
+                    Riesgo por área
+                </div>
+
+                <div id="brainAreas">
+                    <div class="small text-white-50">Cargando áreas...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ns-modal" id="modalAsignar" hidden>
+    <div class="ns-modal-card">
+        <form id="formAsignar" onsubmit="enviarAsignar(event)">
+            <div class="ns-modal-head">
+                <div>
+                    <h5 class="fw-black mb-1">Asignar responsable</h5>
+                    <div class="small text-muted" id="modalAsignarSubtitulo">Tarea</div>
+                </div>
+                <button type="button" class="ns-close" onclick="cerrarModal('modalAsignar')">×</button>
+            </div>
+
+            <div class="ns-modal-body">
+                <input type="hidden" id="asignarTareaId">
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Responsable</label>
+                    <select id="asignarResponsable" class="form-select modal-control"></select>
+                </div>
+
+                <div>
+                    <label class="form-label fw-bold small text-muted text-uppercase">Comentario opcional</label>
+                    <textarea id="asignarComentario" class="form-control modal-control" rows="3" placeholder="Ej. Se asigna por urgencia, carga de trabajo o especialidad..."></textarea>
+                </div>
+            </div>
+
+            <div class="ns-modal-foot">
+                <button type="button" class="btn btn-light rounded-4 fw-bold" onclick="cerrarModal('modalAsignar')">Cancelar</button>
+                <button type="submit" class="btn btn-warning rounded-4 fw-bold px-4">
+                    <i class="bi bi-person-check-fill me-2"></i>Asignar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ns-modal" id="modalComentar" hidden>
+    <div class="ns-modal-card">
+        <form id="formComentar" onsubmit="enviarComentario(event)">
+            <div class="ns-modal-head">
+                <div>
+                    <h5 class="fw-black mb-1">Registrar avance</h5>
+                    <div class="small text-muted" id="modalComentarSubtitulo">Tarea</div>
+                </div>
+                <button type="button" class="ns-close" onclick="cerrarModal('modalComentar')">×</button>
+            </div>
+
+            <div class="ns-modal-body">
+                <input type="hidden" id="comentarioTareaId">
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Comentario / avance</label>
+                    <textarea id="comentarioTexto" class="form-control modal-control" rows="5" placeholder="Describe el avance, bloqueo, observación o evidencia..."></textarea>
+                </div>
+
+                <div>
+                    <label class="form-label fw-bold small text-muted text-uppercase">Evidencia opcional</label>
+                    <input type="file" id="comentarioArchivo" class="form-control modal-control">
+                </div>
+            </div>
+
+            <div class="ns-modal-foot">
+                <button type="button" class="btn btn-light rounded-4 fw-bold" onclick="cerrarModal('modalComentar')">Cancelar</button>
+                <button type="submit" class="btn btn-primary rounded-4 fw-bold px-4">
+                    <i class="bi bi-chat-dots-fill me-2"></i>Guardar avance
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="ns-modal" id="modalCompletar" hidden>
+    <div class="ns-modal-card">
+        <form id="formCompletar" onsubmit="enviarCompletar(event)">
+            <div class="ns-modal-head">
+                <div>
+                    <h5 class="fw-black mb-1">Completar tarea</h5>
+                    <div class="small text-muted" id="modalCompletarSubtitulo">Tarea</div>
+                </div>
+                <button type="button" class="ns-close" onclick="cerrarModal('modalCompletar')">×</button>
+            </div>
+
+            <div class="ns-modal-body">
+                <input type="hidden" id="completarTareaId">
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Comentario de cierre</label>
+                    <textarea id="comentarioCierre" class="form-control modal-control" rows="4" placeholder="Describe qué se completó..."></textarea>
+                </div>
+
+                <div class="mb-3" id="grupoMotivoRetraso">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Motivo de retraso</label>
+                    <textarea id="motivoRetraso" class="form-control modal-control" rows="3" placeholder="Obligatorio si la tarea está vencida..."></textarea>
+                </div>
+
+                <div>
+                    <label class="form-label fw-bold small text-muted text-uppercase">Evidencia</label>
+                    <input type="file" id="archivoCierre" class="form-control modal-control">
+                    <div class="small text-muted mt-2" id="notaEvidencia"></div>
+                </div>
+            </div>
+
+            <div class="ns-modal-foot">
+                <button type="button" class="btn btn-light rounded-4 fw-bold" onclick="cerrarModal('modalCompletar')">Cancelar</button>
+                <button type="submit" class="btn btn-success rounded-4 fw-bold px-4">
+                    <i class="bi bi-check-circle-fill me-2"></i>Completar tarea
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast-lite" id="toastLite"></div>
+
+@section Scripts {
+    <script>
+        let tareasBandeja = [];
+        let datosBandeja = null;
+        let accionEnProceso = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.ns-modal').forEach(modal => {
+                modal.addEventListener('click', e => {
+                    if (e.target === modal) {
+                        modal.hidden = true;
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    cerrarTodosLosModales();
+                }
+            });
+
+            protegerBuscadoresContraAutofill(['txtBuscar']);
+            setTimeout(() => limpiarAutofillBusqueda(document.getElementById('txtBuscar')), 100);
+            setTimeout(() => cargarBandeja(), 250);
+        });
+
+
+        function limpiarAutofillBusqueda(input) {
+            if (!input) return '';
+
+            const value = String(input.value || '').trim();
+
+            // Chrome estaba rellenando los buscadores con correos guardados.
+            // Si aparece un correo aquí, no debe filtrar ni ocultar tareas.
+            if (value.includes('@@')) {
+                input.value = '';
+                return '';
+            }
+
+            return value;
+        }
+
+        function valorBusquedaLibre(id) {
+            const input = document.getElementById(id);
+            return limpiarAutofillBusqueda(input).trim().toLowerCase();
+        }
+
+        function protegerBuscadoresContraAutofill(ids) {
+            ids.forEach(id => {
+                const input = document.getElementById(id);
+
+                if (!input) return;
+
+                input.setAttribute('autocomplete', 'new-password');
+                input.setAttribute('autocorrect', 'off');
+                input.setAttribute('autocapitalize', 'off');
+                input.setAttribute('spellcheck', 'false');
+                input.setAttribute('data-lpignore', 'true');
+                input.setAttribute('data-form-type', 'other');
+
+                const limpiarYRender = () => {
+                    limpiarAutofillBusqueda(input);
+
+                    if (typeof renderTareas === 'function') renderTareas();
+                };
+
+                input.addEventListener('focus', limpiarYRender);
+                input.addEventListener('change', limpiarYRender);
+                input.addEventListener('input', limpiarYRender);
+            });
+
+            setTimeout(() => ids.forEach(id => limpiarAutofillBusqueda(document.getElementById(id))), 100);
+            setTimeout(() => ids.forEach(id => limpiarAutofillBusqueda(document.getElementById(id))), 600);
+            setTimeout(() => ids.forEach(id => limpiarAutofillBusqueda(document.getElementById(id))), 1500);
+        }
+
+        function abrirModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.hidden = false;
+        }
+
+        function cerrarModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.hidden = true;
+        }
+
+        function cerrarTodosLosModales() {
+            document.querySelectorAll('.ns-modal').forEach(m => m.hidden = true);
+        }
+
+        function getSession() {
+            const raw = localStorage.getItem('erp_session');
+
+            if (!raw) {
+                return {
+                    nombre: 'Usuario',
+                    correo: '',
+                    departamento: '',
+                    rol: 'Usuario'
+                };
+            }
+
+            const s = JSON.parse(raw);
+
+            return {
+                nombre: s.nombre || s.Nombre || 'Usuario',
+                correo: s.correo || s.Correo || '',
+                departamento: s.departamento || s.Departamento || '',
+                rol: s.rol || s.Rol || 'Usuario'
+            };
+        }
+
+        function tokenAntiForgery() {
+            return document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        }
+
+        function qsSesion() {
+            const s = getSession();
+
+            return new URLSearchParams({
+                correo: s.correo,
+                departamento: s.departamento,
+                rol: s.rol
+            }).toString();
+        }
+
+        function formSesion(fd) {
+            const s = getSession();
+
+            fd.append('correo', s.correo);
+            fd.append('nombre', s.nombre);
+            fd.append('departamento', s.departamento);
+            fd.append('rol', s.rol);
+            fd.append('__RequestVerificationToken', tokenAntiForgery());
+
+            return fd;
+        }
+
+        async function fetchConTimeout(url, options = {}, timeoutMs = 20000) {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeout);
+                return response;
+            } catch (error) {
+                clearTimeout(timeout);
+
+                if (error.name === 'AbortError') {
+                    throw new Error('La solicitud tardó demasiado. Revisa si el servidor quedó detenido o si hay un error en Visual Studio.');
+                }
+
+                throw error;
+            }
+        }
+
+        async function cargarBandeja(btn = null) {
+            bloquearBoton(btn, true, 'Actualizando...');
+
+            try {
+                const res = await fetchConTimeout(`/MisTareas/Datos?${qsSesion()}`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await leerJsonSeguro(res);
+
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.mensaje || data.detalle || `HTTP ${res.status}`);
+                }
+
+                datosBandeja = data;
+                tareasBandeja = data.tareas || [];
+
+                renderKpis(data);
+                renderNeurona(data);
+                renderTareas();
+
+                document.getElementById('ultimaActualizacion').innerHTML =
+                    `<i class="bi bi-clock-history"></i> ${fmtFecha(data.generado)}`;
+
+            } catch (error) {
+                document.getElementById('contenedorTareas').innerHTML = `
+                    <div class="empty-state text-danger">
+                        <i class="bi bi-wifi-off fs-1 d-block mb-2"></i>
+                        No se pudo cargar la bandeja.
+                        <div class="small mt-2">${escapeHtml(error.message)}</div>
+                    </div>`;
+            } finally {
+                bloquearBoton(btn, false);
+            }
+        }
+
+        function renderKpis(data) {
+            document.getElementById('kpiTotal').innerText = data.kpis?.total ?? 0;
+            document.getElementById('kpiProceso').innerText = data.kpis?.enProceso ?? 0;
+            document.getElementById('kpiVencidas').innerText = data.kpis?.vencidas ?? 0;
+            document.getElementById('kpiRiesgo').innerText = `${Number(data.kpis?.riesgoPromedio || 0).toFixed(1)}%`;
+        }
+
+        function renderNeurona(data) {
+            const usuario = data.usuario || {};
+            const kpis = data.kpis || {};
+
+            document.getElementById('brainUsuario').innerText = getSession().nombre || usuario.nombre || 'Usuario';
+            document.getElementById('brainDepto').innerText = `${usuario.departamento || 'SIN ÁREA'} · ${usuario.rol || 'Usuario'}`;
+
+            let diagnostico = 'Flujo controlado. Atiende las tareas por vencimiento.';
+
+            if ((kpis.vencidas || 0) > 0) {
+                diagnostico = `Tienes ${kpis.vencidas} tarea(s) vencida(s). Atiende primero las de riesgo alto.`;
+            } else if ((kpis.sinUsuario || 0) > 0) {
+                diagnostico = `Hay ${kpis.sinUsuario} tarea(s) sin responsable. Conviene asignarlas antes de que se atrasen.`;
+            } else if ((kpis.bloqueadas || 0) > 0) {
+                diagnostico = `Hay tareas bloqueadas esperando dependencias anteriores.`;
+            }
+
+            document.getElementById('brainDiagnostico').innerText = diagnostico;
+
+            const areas = data.porArea || [];
+
+            if (!areas.length) {
+                document.getElementById('brainAreas').innerHTML =
+                    `<div class="small text-white-50">Sin áreas con tareas visibles.</div>`;
+                return;
+            }
+
+            document.getElementById('brainAreas').innerHTML = areas.slice(0, 5).map(a => `
+                <div class="area-mini">
+                    <div class="d-flex justify-content-between gap-2">
+                        <div class="fw-bold">${escapeHtml(a.departamento)}</div>
+                        <div class="fw-bold">${Number(a.riesgoPromedio || 0).toFixed(1)}%</div>
+                    </div>
+                    <div class="small text-white-50">
+                        ${a.total} tareas · ${a.vencidas} vencidas · ${a.sinUsuario} sin usuario
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTareas() {
+            const cont = document.getElementById('contenedorTareas');
+
+            const buscar = valorBusquedaLibre('txtBuscar');
+            const estatus = document.getElementById('selEstatus').value;
+            const riesgo = document.getElementById('selRiesgo').value;
+            const orden = document.getElementById('selOrden').value;
+
+            let tareas = [...tareasBandeja];
+
+            if (buscar) {
+                tareas = tareas.filter(t =>
+                    `${t.ordenFabricacionId} ${t.cliente} ${t.proyecto} ${t.nombreTarea} ${t.departamento} ${t.usuarioAsignado}`
+                        .toLowerCase()
+                        .includes(buscar));
+            }
+
+            if (estatus) {
+                if (estatus === 'Vencida') {
+                    tareas = tareas.filter(t => Number(t.horasRetraso || 0) > 0);
+                } else {
+                    tareas = tareas.filter(t => t.estatus === estatus);
+                }
+            }
+
+            if (riesgo) {
+                tareas = tareas.filter(t => t.nivelRiesgo === riesgo);
+            }
+
+            if (orden === 'riesgo') {
+                tareas.sort((a, b) => Number(b.riesgo || 0) - Number(a.riesgo || 0));
+            } else if (orden === 'vencimiento') {
+                tareas.sort((a, b) => new Date(a.fechaPlaneada) - new Date(b.fechaPlaneada));
+            } else if (orden === 'of') {
+                tareas.sort((a, b) => `${a.ordenFabricacionId}`.localeCompare(`${b.ordenFabricacionId}`));
+            }
+
+            document.getElementById('subtituloTareas').innerText =
+                `${tareas.length} tarea(s) filtrada(s) de ${tareasBandeja.length} visible(s).`;
+
+            if (!tareas.length) {
+                cont.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-shield-check fs-1 text-success d-block mb-2"></i>
+                        No hay tareas con esos filtros.
+                    </div>`;
+                return;
+            }
+
+            cont.innerHTML = tareas.map(t => renderTaskCard(t)).join('');
+        }
+
+        function renderTaskCard(t) {
+            const vencida = Number(t.horasRetraso || 0) > 0;
+            const bloqueada = t.estatus === 'Bloqueada';
+
+            const evidencia = t.tieneEvidencia
+                ? `<a href="${escapeAttr(t.rutaEvidencia)}" target="_blank" class="pill pill-green text-decoration-none"><i class="bi bi-paperclip"></i>Evidencia</a>`
+                : `<span class="pill ${t.requiereEvidencia ? 'pill-red' : 'pill-gray'}"><i class="bi bi-paperclip"></i>${t.requiereEvidencia ? 'Requiere evidencia' : 'Sin evidencia'}</span>`;
+
+            const puedeAccionar = t.puedeTrabajar && !bloqueada;
+            const puedeAsignar = t.puedeAsignar && !bloqueada;
+
+            return `
+                <div class="task-card ${vencida ? 'vencida' : ''} ${bloqueada ? 'bloqueada' : ''}">
+                    <div class="row g-3 align-items-start">
+                        <div class="col-xl-3 col-lg-4">
+                            <div class="fw-black text-primary">OF ${escapeHtml(t.ordenFabricacionId)}</div>
+                            <div class="small text-muted">
+                                <i class="bi bi-building me-1"></i>${escapeHtml(t.cliente)}
+                            </div>
+                            <div class="small text-muted text-truncate" title="${escapeAttr(t.proyecto)}">
+                                <i class="bi bi-folder2-open me-1"></i>${escapeHtml(t.proyecto)}
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-4">
+                            <div class="fw-black text-dark">${escapeHtml(t.nombreTarea)}</div>
+                            <div class="small text-muted">${escapeHtml(t.fase || 'Sin fase')} · ${escapeHtml(t.tipoProceso || 'Sin ruta')}</div>
+                            <div class="mt-2 d-flex gap-2 flex-wrap">
+                                <span class="pill pill-blue"><i class="bi bi-building"></i>${escapeHtml(t.departamento)}</span>
+                                ${evidencia}
+                            </div>
+                        </div>
+
+                        <div class="col-xl-2 col-lg-4">
+                            <div class="small text-muted fw-bold text-uppercase">Responsable</div>
+                            <div class="fw-semibold text-truncate" title="${escapeAttr(t.usuarioAsignado)}">${escapeHtml(t.usuarioAsignado)}</div>
+                            <div class="small text-muted mt-1">Vence: <b>${fmtFecha(t.fechaPlaneada)}</b></div>
+                        </div>
+
+                        <div class="col-xl-2 col-lg-6">
+                            <div class="d-flex gap-2 flex-wrap mb-2">
+                                <span class="pill ${claseEstatus(t.estatus)}">
+                                    <i class="bi ${iconoEstatus(t.estatus)}"></i>${escapeHtml(t.estatus)}
+                                </span>
+                                <span class="pill ${claseRiesgo(t.nivelRiesgo)}">
+                                    <i class="bi ${iconoRiesgo(t.nivelRiesgo)}"></i>${escapeHtml(t.nivelRiesgo)}
+                                </span>
+                            </div>
+
+                            <div class="small text-muted mb-1">
+                                Riesgo ${Number(t.riesgo || 0).toFixed(1)}%
+                            </div>
+                            <div class="risk-bar mb-2">
+                                <div style="width:${Math.max(4, Math.min(100, Number(t.riesgo || 0)))}%"></div>
+                            </div>
+
+                            <div class="small ${vencida ? 'text-danger fw-bold' : 'text-muted'}">
+                                ${vencida ? `Retraso: ${fmtHoras(t.horasRetraso)}` : `Transcurrido: ${fmtHoras(t.horasTranscurridas)}`}
+                            </div>
+                        </div>
+
+                        <div class="col-xl-2 col-lg-6 task-actions">
+                            <div class="d-grid gap-2">
+                                <a class="btn-action btn-detail text-decoration-none" href="/Tareas/Detalle/${t.id}">
+                                    <i class="bi bi-eye-fill me-1"></i>Detalle
+                                </a>
+
+                                <button type="button" class="btn-action btn-assign" ${puedeAsignar ? '' : 'disabled'} onclick="abrirAsignar(${t.id}, this)">
+                                    <i class="bi bi-person-check-fill me-1"></i>Asignar
+                                </button>
+
+                                <button type="button" class="btn-action btn-start" ${puedeAccionar && t.estatus === 'Pendiente' ? '' : 'disabled'} onclick="iniciarTarea(${t.id}, this)">
+                                    <i class="bi bi-play-fill me-1"></i>Iniciar
+                                </button>
+
+                                <button type="button" class="btn-action btn-comment" ${puedeAccionar ? '' : 'disabled'} onclick="abrirComentar(${t.id})">
+                                    <i class="bi bi-chat-dots-fill me-1"></i>Avance
+                                </button>
+
+                                <button type="button" class="btn-action btn-complete" ${puedeAccionar ? '' : 'disabled'} onclick="abrirCompletar(${t.id})">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Completar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert mt-3 mb-0 border-0 rounded-4" style="background:#f8fafc;">
+                        <div class="small fw-bold text-muted text-uppercase mb-1">Neurona recomienda</div>
+                        <div class="fw-semibold">${escapeHtml(t.recomendacion)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function abrirAsignar(id, btn = null) {
+            const t = tareasBandeja.find(x => x.id === id);
+            if (!t) return;
+
+            bloquearBoton(btn, true, 'Cargando...');
+
+            document.getElementById('asignarTareaId').value = id;
+            document.getElementById('asignarComentario').value = '';
+            document.getElementById('modalAsignarSubtitulo').innerText = `OF ${t.ordenFabricacionId} · ${t.nombreTarea}`;
+
+            const select = document.getElementById('asignarResponsable');
+            select.innerHTML = `<option value="">Cargando usuarios...</option>`;
+
+            try {
+                const res = await fetchConTimeout(`/MisTareas/UsuariosArea?tareaId=${id}&${qsSesion()}`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await leerJsonSeguro(res);
+
+                if (!res.ok || !data.ok) {
+                    throw new Error(data.mensaje || `HTTP ${res.status}`);
+                }
+
+                if (!data.usuarios || data.usuarios.length === 0) {
+                    select.innerHTML = `<option value="">No hay usuarios activos disponibles</option>`;
+                } else {
+                    select.innerHTML = `<option value="">Selecciona responsable...</option>` +
+                        data.usuarios.map(u => `
+                            <option value="${escapeAttr(u.correo)}">
+                                ${escapeHtml(u.nombre)} · ${escapeHtml(u.departamento)} · ${escapeHtml(u.correo)}
+                            </option>
+                        `).join('');
+                }
+
+                abrirModal('modalAsignar');
+
+            } catch (error) {
+                aviso('error', 'Error al cargar usuarios', error.message);
+            } finally {
+                bloquearBoton(btn, false);
+            }
+        }
+
+        async function enviarAsignar(e) {
+            e.preventDefault();
+
+            const fd = formSesion(new FormData());
+            fd.append('tareaId', document.getElementById('asignarTareaId').value);
+            fd.append('responsableCorreo', document.getElementById('asignarResponsable').value);
+            fd.append('comentario', document.getElementById('asignarComentario').value);
+
+            const ok = await postForm('/MisTareas/Asignar', fd, e.submitter);
+
+            if (ok) {
+                cerrarModal('modalAsignar');
+                await cargarBandeja();
+            }
+        }
+
+        async function iniciarTarea(id, btn = null) {
+            const fd = formSesion(new FormData());
+            fd.append('tareaId', id);
+
+            const ok = await postForm('/MisTareas/Iniciar', fd, btn);
+
+            if (ok) {
+                await cargarBandeja();
+            }
+        }
+
+        function abrirComentar(id) {
+            const t = tareasBandeja.find(x => x.id === id);
+            if (!t) return;
+
+            document.getElementById('comentarioTareaId').value = id;
+            document.getElementById('comentarioTexto').value = '';
+            document.getElementById('comentarioArchivo').value = '';
+            document.getElementById('modalComentarSubtitulo').innerText = `OF ${t.ordenFabricacionId} · ${t.nombreTarea}`;
+
+            abrirModal('modalComentar');
+        }
+
+        async function enviarComentario(e) {
+            e.preventDefault();
+
+            const fd = formSesion(new FormData());
+            fd.append('tareaId', document.getElementById('comentarioTareaId').value);
+            fd.append('comentario', document.getElementById('comentarioTexto').value);
+
+            const archivo = document.getElementById('comentarioArchivo').files[0];
+            if (archivo) fd.append('archivo', archivo);
+
+            const ok = await postForm('/MisTareas/Comentar', fd, e.submitter);
+
+            if (ok) {
+                cerrarModal('modalComentar');
+                await cargarBandeja();
+            }
+        }
+
+        function abrirCompletar(id) {
+            const t = tareasBandeja.find(x => x.id === id);
+            if (!t) return;
+
+            document.getElementById('completarTareaId').value = id;
+            document.getElementById('comentarioCierre').value = '';
+            document.getElementById('motivoRetraso').value = '';
+            document.getElementById('archivoCierre').value = '';
+
+            document.getElementById('modalCompletarSubtitulo').innerText = `OF ${t.ordenFabricacionId} · ${t.nombreTarea}`;
+
+            const vencida = Number(t.horasRetraso || 0) > 0;
+            document.getElementById('grupoMotivoRetraso').style.display = vencida ? 'block' : 'none';
+
+            document.getElementById('notaEvidencia').innerText = t.requiereEvidencia && !t.tieneEvidencia
+                ? 'Esta tarea requiere evidencia para poder completarse.'
+                : 'Puedes adjuntar evidencia adicional si lo necesitas.';
+
+            abrirModal('modalCompletar');
+        }
+
+        async function enviarCompletar(e) {
+            e.preventDefault();
+
+            const fd = formSesion(new FormData());
+            fd.append('tareaId', document.getElementById('completarTareaId').value);
+            fd.append('comentarioCierre', document.getElementById('comentarioCierre').value);
+            fd.append('motivoRetraso', document.getElementById('motivoRetraso').value);
+
+            const archivo = document.getElementById('archivoCierre').files[0];
+            if (archivo) fd.append('archivo', archivo);
+
+            const ok = await postForm('/MisTareas/Completar', fd, e.submitter);
+
+            if (ok) {
+                cerrarModal('modalCompletar');
+                await cargarBandeja();
+            }
+        }
+
+        async function postForm(url, fd, btn = null) {
+            if (accionEnProceso) return false;
+
+            accionEnProceso = true;
+            bloquearBoton(btn, true, 'Procesando...');
+
+            try {
+                const res = await fetchConTimeout(url, {
+                    method: 'POST',
+                    body: fd
+                }, 25000);
+
+                const data = await leerJsonSeguro(res);
+
+                if (!res.ok || !data.ok) {
+                    aviso('warning', 'No se pudo completar', data.mensaje || data.detalle || `HTTP ${res.status}`);
+                    return false;
+                }
+
+                aviso('success', 'Listo', data.mensaje || 'Operación realizada.');
+                return true;
+
+            } catch (error) {
+                aviso('error', 'Error', error.message);
+                return false;
+            } finally {
+                bloquearBoton(btn, false);
+                accionEnProceso = false;
+            }
+        }
+
+        async function leerJsonSeguro(res) {
+            const text = await res.text();
+
+            if (!text) return {};
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                return {
+                    ok: false,
+                    mensaje: text.substring(0, 500)
+                };
+            }
+        }
+
+        function bloquearBoton(btn, bloquear, texto = 'Procesando...') {
+            if (!btn) return;
+
+            if (bloquear) {
+                btn.dataset.originalHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>${texto}`;
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.originalHtml) {
+                    btn.innerHTML = btn.dataset.originalHtml;
+                }
+            }
+        }
+
+        function aviso(tipo, titulo, mensaje) {
+            const toast = document.getElementById('toastLite');
+
+            toast.className = `toast-lite ${tipo} show`;
+            toast.innerHTML = `
+                <div class="fw-black mb-1">${escapeHtml(titulo)}</div>
+                <div class="small">${escapeHtml(mensaje || '')}</div>
+            `;
+
+            clearTimeout(window.__toastTimer);
+
+            window.__toastTimer = setTimeout(() => {
+                toast.className = 'toast-lite';
+                toast.innerHTML = '';
+            }, tipo === 'success' ? 2200 : 5200);
+        }
+
+        function claseEstatus(estatus) {
+            if (estatus === 'Bloqueada') return 'pill-gray';
+            if (estatus === 'En Proceso') return 'pill-yellow';
+            if (estatus === 'Pendiente') return 'pill-blue';
+            return 'pill-gray';
+        }
+
+        function iconoEstatus(estatus) {
+            if (estatus === 'Bloqueada') return 'bi-lock-fill';
+            if (estatus === 'En Proceso') return 'bi-lightning-charge-fill';
+            if (estatus === 'Pendiente') return 'bi-hourglass-split';
+            return 'bi-circle-fill';
+        }
+
+        function claseRiesgo(nivel) {
+            if (nivel === 'Crítico') return 'pill-red';
+            if (nivel === 'Alto') return 'pill-red';
+            if (nivel === 'Medio') return 'pill-yellow';
+            return 'pill-green';
+        }
+
+        function iconoRiesgo(nivel) {
+            if (nivel === 'Crítico') return 'bi-exclamation-octagon-fill';
+            if (nivel === 'Alto') return 'bi-exclamation-triangle-fill';
+            if (nivel === 'Medio') return 'bi-exclamation-circle-fill';
+            return 'bi-check-circle-fill';
+        }
+
+        function fmtHoras(h) {
+            return `${Number(h || 0).toFixed(1)} h`;
+        }
+
+        function fmtFecha(f) {
+            if (!f) return '--';
+
+            return new Date(f).toLocaleString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function escapeAttr(value) {
+            return escapeHtml(value);
+        }
+    </script>
+}

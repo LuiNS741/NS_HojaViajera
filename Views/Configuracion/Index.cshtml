@@ -1,0 +1,182 @@
+@model NS_ERP.Controllers.ConfiguracionIndexViewModel
+
+@{
+    ViewData["Title"] = "Configuración";
+    ViewData["ActiveMenu"] = "Configuracion";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-end mb-4 gap-3">
+    <div>
+        <h3 class="fw-bolder m-0" style="color: var(--ns-primary); letter-spacing: -0.5px;">
+            <i class="bi bi-sliders me-2 text-primary"></i>Configuración del Flujo
+        </h3>
+        <p class="text-muted m-0 small mt-1">Administra perfiles, jefes de área, escalamiento y correos molestos desde el sistema.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/Usuarios/Index" class="btn btn-light border fw-bold rounded-3 px-3">
+            <i class="bi bi-people me-2"></i>Usuarios
+        </a>
+        <a href="/Departamentos/Index" class="btn btn-light border fw-bold rounded-3 px-3">
+            <i class="bi bi-building me-2"></i>Departamentos
+        </a>
+    </div>
+</div>
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success border-0 rounded-4 shadow-sm">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Ok"]
+    </div>
+}
+
+@if (Model.DepartamentosDuplicados.Any())
+{
+    <div class="alert alert-warning border-0 rounded-4 shadow-sm">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <div class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Hay departamentos duplicados o escritos diferente.</div>
+                <div class="small mt-1">Detectados: @string.Join(", ", Model.DepartamentosDuplicados)</div>
+                <div class="small text-muted mt-1">Esto puede afectar filtros, métricas por área y escalamiento de alertas.</div>
+            </div>
+            <form asp-action="NormalizarDepartamentos" method="post" class="m-0">
+                <button type="submit" class="btn btn-warning fw-bold rounded-3 px-4" onclick="return confirm('Esto homologará nombres de departamentos en usuarios, plantillas, tareas y órdenes. ¿Continuar?');">
+                    <i class="bi bi-magic me-2"></i>Normalizar ahora
+                </button>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+            <div class="small text-muted fw-bold text-uppercase">Usuarios activos</div>
+            <div class="fs-3 fw-bolder text-dark">@Model.UsuariosActivos</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+            <div class="small text-muted fw-bold text-uppercase">Jefes de área</div>
+            <div class="fs-3 fw-bolder text-dark">@Model.JefesArea</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+            <div class="small text-muted fw-bold text-uppercase">Reciben escalamiento</div>
+            <div class="fs-3 fw-bolder text-dark">@Model.UsuariosConEscalamiento</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+            <div class="small text-muted fw-bold text-uppercase">Ven métricas</div>
+            <div class="fs-3 fw-bolder text-dark">@Model.UsuariosConMetricas</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="fw-bold text-dark m-0"><i class="bi bi-shield-lock me-2 text-primary"></i>Acciones rápidas</h6>
+                    <div class="small text-muted">Permisos base y mantenimiento del catálogo.</div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="AplicarConfiguracionInicial" method="post" class="mb-3">
+                    <button type="submit" class="btn btn-primary fw-bold rounded-3 px-4 w-100" onclick="return confirm('Se asignarán permisos completos al usuario TI y se normalizarán departamentos de usuarios. ¿Continuar?');">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Aplicar configuración inicial
+                    </button>
+                </form>
+                <div class="alert alert-info small rounded-3 mb-0">
+                    <strong>Recomendación:</strong> primero normaliza departamentos, después entra a <strong>Departamentos</strong> para seleccionar jefe de área y correos de escalamiento. Luego entra a <strong>Usuarios</strong> para asignar permisos por perfil.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+            <div class="card-header bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="fw-bold text-dark m-0"><i class="bi bi-building me-2 text-primary"></i>Áreas y escalamiento</h6>
+                    <div class="small text-muted">JefeCorreo y CorreosEscalamiento alimentan las alertas vencidas.</div>
+                </div>
+                <a href="/Departamentos/Index" class="btn btn-sm btn-light border fw-bold rounded-3">Editar</a>
+            </div>
+            <div class="table-responsive" style="max-height: 420px;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light sticky-top">
+                        <tr>
+                            <th class="ps-4 small text-muted text-uppercase">Área</th>
+                            <th class="small text-muted text-uppercase">Jefe</th>
+                            <th class="small text-muted text-uppercase">Escalamiento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Departamentos)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">@d.Nombre</td>
+                                <td class="small">@(string.IsNullOrWhiteSpace(d.JefeCorreo) ? "Sin configurar" : d.JefeCorreo)</td>
+                                <td class="small text-muted">@(string.IsNullOrWhiteSpace(d.CorreosEscalamiento) ? "Sin configurar" : d.CorreosEscalamiento)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4">
+    <div class="card-header bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h6 class="fw-bold text-dark m-0"><i class="bi bi-person-gear me-2 text-primary"></i>Usuarios y permisos</h6>
+            <div class="small text-muted">Resumen rápido. La edición completa se hace en Personal.</div>
+        </div>
+        <a href="/Usuarios/Index" class="btn btn-sm btn-light border fw-bold rounded-3">Editar usuarios</a>
+    </div>
+    <div class="table-responsive" style="max-height: 520px;">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light sticky-top">
+                <tr>
+                    <th class="ps-4 small text-muted text-uppercase">Usuario</th>
+                    <th class="small text-muted text-uppercase">Área</th>
+                    <th class="small text-muted text-uppercase">Rol</th>
+                    <th class="small text-muted text-uppercase">Permisos</th>
+                    <th class="text-center small text-muted text-uppercase">Editar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Usuarios)
+                {
+                    <tr class="@(u.EsActivo ? "" : "opacity-50")">
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark">@u.Nombre</div>
+                            <div class="small text-muted">@u.Correo</div>
+                        </td>
+                        <td><span class="badge bg-light text-secondary border">@u.Departamento</span></td>
+                        <td><span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">@u.Rol</span></td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                @if (u.EsJefeDepartamento) { <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Jefe</span> }
+                                @if (u.RecibeEscalamiento) { <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Escala</span> }
+                                @if (u.PuedeVerMetricas) { <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">Métricas</span> }
+                                @if (u.PuedeConfigurarAlertas) { <span class="badge bg-dark bg-opacity-10 text-dark border">Config</span> }
+                                @if (u.PuedeAltaOF) { <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Alta OF</span> }
+                                @if (u.PuedeCancelarOF) { <span class="badge bg-secondary bg-opacity-10 text-secondary border">Cancela</span> }
+                                @if (!u.EsActivo) { <span class="badge bg-danger">Inactivo</span> }
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <a href="/Usuarios/Edit/@u.Id" class="btn btn-sm btn-light border rounded-3"><i class="bi bi-pencil-square"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

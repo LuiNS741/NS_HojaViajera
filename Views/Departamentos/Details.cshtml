@@ -1,0 +1,56 @@
+﻿@model NS_ERP.Models.Departamento
+
+@{
+    ViewData["Title"] = "Detalles de Departamento";
+    ViewData["ActiveMenu"] = "Departamentos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold m-0" style="color: var(--ns-primary);">
+        <i class="bi bi-info-square me-2 text-info"></i>Ficha del Área
+    </h3>
+    <a asp-action="Index" class="btn btn-sm btn-link text-decoration-none text-muted p-0 mt-2 d-inline-flex align-items-center">
+        <i class="bi bi-arrow-left me-2"></i>Regresar al catálogo
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+        <div class="card-erp border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="card-header bg-white border-bottom px-4 py-3">
+                <h6 class="fw-bold text-dark m-0">Información General</h6>
+            </div>
+
+            <div class="card-body p-4 bg-white">
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">ID de Sistema</label>
+                    <div>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary border px-3 py-2 rounded-3 fs-6">DEP-@Model.Id.ToString("D3")</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">Nombre Oficial</label>
+                    <div class="fw-bold text-dark" style="font-size: 1.25rem;">@Model.Nombre</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">Jefe / Responsable</label>
+                    <div class="fw-semibold text-dark">@(string.IsNullOrWhiteSpace(Model.JefeCorreo) ? "Sin configurar" : Model.JefeCorreo)</div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="text-muted small text-uppercase fw-bold mb-1">Correos de Escalamiento</label>
+                    <div class="text-break">@(string.IsNullOrWhiteSpace(Model.CorreosEscalamiento) ? "Sin correos adicionales" : Model.CorreosEscalamiento)</div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light border-top-0 p-4 d-flex justify-content-end">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary fw-bold px-4 shadow-sm rounded-3">
+                    <i class="bi bi-pencil-square me-2"></i>Editar Área
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

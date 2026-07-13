@@ -1,0 +1,275 @@
+﻿@model NS_ERP.Models.Usuario
+
+@{
+    ViewData["Title"] = "Eliminar Usuario";
+    ViewData["ActiveMenu"] = "Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .delete-shell {
+        max-width: 980px;
+        margin: 0 auto;
+        padding-bottom: 34px;
+    }
+
+    .danger-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        padding: 28px;
+        color: white;
+        background: radial-gradient(circle at 10% 10%, rgba(248, 113, 113, .38), transparent 30%), radial-gradient(circle at 92% 8%, rgba(251, 146, 60, .26), transparent 28%), linear-gradient(135deg, #7f1d1d 0%, #991b1b 48%, #111827 100%);
+        box-shadow: 0 20px 52px rgba(127, 29, 29, .24);
+    }
+
+        .danger-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+            background-size: 36px 36px;
+            opacity: .35;
+            animation: dangerGrid 20s linear infinite;
+        }
+
+    @@keyframes dangerGrid {
+        from {
+            transform: translate3d(0,0,0);
+        }
+
+        to {
+            transform: translate3d(36px,36px,0);
+        }
+    }
+
+    .danger-hero-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+
+    .danger-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 13px;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.18);
+        color: #fee2e2;
+        font-size: .72rem;
+        text-transform: uppercase;
+        font-weight: 950;
+        letter-spacing: .08em;
+    }
+
+    .danger-title {
+        font-weight: 950;
+        letter-spacing: -1.2px;
+        margin: 12px 0 4px;
+    }
+
+    .danger-subtitle {
+        color: rgba(255,255,255,.74);
+        font-weight: 750;
+    }
+
+    .danger-btn-white {
+        border: 0;
+        border-radius: 16px;
+        background: white;
+        color: #7f1d1d;
+        padding: 12px 16px;
+        font-weight: 950;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 18px 34px rgba(255,255,255,.10);
+    }
+
+    .danger-card {
+        border: 1px solid #fecaca;
+        border-radius: 28px;
+        background: white;
+        box-shadow: 0 16px 42px rgba(127,29,29,.08);
+        overflow: hidden;
+    }
+
+    .danger-card-head {
+        padding: 24px 26px;
+        background: #fef2f2;
+        border-bottom: 1px solid #fecaca;
+    }
+
+    .danger-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 22px;
+        background: #fee2e2;
+        color: #991b1b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 14px;
+    }
+
+    .danger-card-title {
+        color: #991b1b;
+        font-weight: 950;
+        margin: 0;
+        letter-spacing: -.03em;
+    }
+
+    .danger-card-body {
+        padding: 26px;
+    }
+
+    .user-summary {
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        background: #f8fafc;
+        padding: 18px;
+    }
+
+    .summary-label {
+        color: #64748b;
+        font-size: .72rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+    }
+
+    .summary-value {
+        color: #0f172a;
+        font-weight: 900;
+        margin-top: 3px;
+    }
+
+    .btn-delete-user {
+        border: 0;
+        border-radius: 18px;
+        min-height: 54px;
+        padding: 13px 22px;
+        color: white;
+        font-weight: 950;
+        background: linear-gradient(135deg, #dc2626, #991b1b);
+        box-shadow: 0 18px 38px rgba(220,38,38,.25);
+    }
+
+    .btn-cancel-delete {
+        border: 0;
+        border-radius: 18px;
+        min-height: 54px;
+        padding: 13px 22px;
+        color: #334155;
+        font-weight: 950;
+        background: #f1f5f9;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .btn-cancel-delete:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+    @@media (max-width: 768px) {
+        .danger-hero,
+        .danger-card-body {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="delete-shell">
+    <section class="danger-hero mb-4">
+        <div class="danger-hero-inner">
+            <div>
+                <span class="danger-chip">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    Zona de peligro
+                </span>
+
+                <h1 class="danger-title display-6">
+                    Eliminar Usuario
+                </h1>
+
+                <div class="danger-subtitle">
+                    Esta acción desactiva el acceso operativo de este usuario en el ERP.
+                </div>
+            </div>
+
+            <a asp-action="Index" class="danger-btn-white">
+                <i class="bi bi-arrow-left"></i>
+                Cancelar
+            </a>
+        </div>
+    </section>
+
+    <div class="danger-card">
+        <div class="danger-card-head text-center">
+            <div class="danger-icon">
+                <i class="bi bi-trash-fill"></i>
+            </div>
+
+            <h4 class="danger-card-title">
+                ¿Seguro que deseas eliminar este usuario?
+            </h4>
+
+            <p class="text-danger-emphasis fw-semibold mb-0 mt-2">
+                @Model.Nombre dejará de tener acceso al ERP y no podrá ser asignado a futuras tareas.
+            </p>
+        </div>
+
+        <div class="danger-card-body">
+            <div class="user-summary mb-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="summary-label">Nombre</div>
+                        <div class="summary-value">@Model.Nombre</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="summary-label">Correo</div>
+                        <div class="summary-value">@Model.Correo</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="summary-label">Departamento</div>
+                        <div class="summary-value">@Model.Departamento</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="summary-label">Rol</div>
+                        <div class="summary-value">@Model.Rol</div>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="d-flex justify-content-end gap-3 flex-wrap">
+                    <a asp-action="Index" class="btn-cancel-delete">
+                        No eliminar
+                    </a>
+
+                    <button type="submit" class="btn-delete-user">
+                        <i class="bi bi-trash-fill me-2"></i>
+                        Confirmar eliminación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

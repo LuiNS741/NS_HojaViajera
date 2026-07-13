@@ -1,0 +1,1124 @@
+@{
+    ViewData["Title"] = "Hoja Viajera";
+    ViewData["ActiveMenu"] = "HojaViajera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --hv-bg: #eef3f8;
+        --hv-card: rgba(255,255,255,.86);
+        --hv-solid: #ffffff;
+        --hv-dark: #0f172a;
+        --hv-text: #334155;
+        --hv-muted: #64748b;
+        --hv-border: #dbe3ee;
+        --hv-blue: #2563eb;
+        --hv-indigo: #4f46e5;
+        --hv-green: #10b981;
+        --hv-red: #ef4444;
+        --hv-amber: #f59e0b;
+        --hv-purple: #7c3aed;
+    }
+
+    body {
+        background: radial-gradient(circle at 8% 8%, rgba(37,99,235,.10), transparent 28%), radial-gradient(circle at 88% 12%, rgba(16,185,129,.10), transparent 30%), var(--hv-bg);
+    }
+
+    .hv-page {
+        min-height: calc(100vh - 70px);
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .hv-sidebar {
+        height: calc(100vh - 70px);
+        overflow-y: auto;
+        background: rgba(255,255,255,.88);
+        border-right: 1px solid rgba(219,227,238,.9);
+        backdrop-filter: blur(18px);
+    }
+
+    .hv-sidebar-head {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        padding: 22px;
+        background: rgba(255,255,255,.92);
+        border-bottom: 1px solid rgba(219,227,238,.9);
+        backdrop-filter: blur(18px);
+    }
+
+    .hv-mini-label {
+        color: var(--hv-muted);
+        font-size: .72rem;
+        font-weight: 950;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .hv-sidebar-title {
+        color: var(--hv-dark);
+        font-weight: 950;
+        letter-spacing: -.05em;
+        margin: 4px 0 0;
+    }
+
+    .hv-refresh {
+        width: 42px;
+        height: 42px;
+        border-radius: 16px;
+        border: 1px solid var(--hv-border);
+        background: white;
+        color: var(--hv-text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hv-list {
+        padding: 12px;
+    }
+
+    .hv-order-card {
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 22px;
+        padding: 16px;
+        cursor: pointer;
+        transition: .18s ease;
+        margin-bottom: 8px;
+    }
+
+        .hv-order-card:hover {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .hv-order-card.active {
+            background: linear-gradient(135deg, rgba(79,70,229,.12), rgba(37,99,235,.06)), white;
+            border-color: rgba(79,70,229,.28);
+            box-shadow: 0 16px 34px rgba(79,70,229,.12);
+        }
+
+    .hv-order-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .hv-order-id {
+        color: var(--hv-dark);
+        font-weight: 950;
+        line-height: 1.1;
+    }
+
+    .hv-order-client {
+        color: var(--hv-text);
+        font-size: .86rem;
+        font-weight: 850;
+        margin-top: 8px;
+    }
+
+    .hv-order-project {
+        color: var(--hv-muted);
+        font-size: .78rem;
+        font-weight: 750;
+        margin-top: 3px;
+    }
+
+    .hv-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--hv-blue);
+        margin-top: 4px;
+        box-shadow: 0 0 0 5px rgba(37,99,235,.12);
+    }
+
+        .hv-dot.closed {
+            background: var(--hv-green);
+            box-shadow: 0 0 0 5px rgba(16,185,129,.12);
+        }
+
+    .hv-main {
+        position: relative;
+        height: calc(100vh - 70px);
+        overflow-y: auto;
+        padding: 26px;
+    }
+
+    .hv-bg-grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(rgba(15,23,42,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.035) 1px, transparent 1px);
+        background-size: 42px 42px;
+        animation: hvGrid 24s linear infinite;
+        opacity: .75;
+    }
+
+    @@keyframes hvGrid {
+        from {
+            transform: translate3d(0,0,0);
+        }
+
+        to {
+            transform: translate3d(42px,42px,0);
+        }
+    }
+
+    .hv-content {
+        position: relative;
+        z-index: 2;
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .hv-empty {
+        min-height: calc(100vh - 140px);
+        display: grid;
+        place-items: center;
+    }
+
+    .hv-empty-card,
+    .hv-board-card {
+        background: var(--hv-card);
+        border: 1px solid rgba(255,255,255,.8);
+        border-radius: 34px;
+        box-shadow: 0 24px 70px rgba(15,23,42,.11);
+        backdrop-filter: blur(18px);
+    }
+
+    .hv-empty-card {
+        padding: 46px;
+        text-align: center;
+        width: min(680px, 100%);
+    }
+
+    .hv-empty-icon {
+        width: 88px;
+        height: 88px;
+        border-radius: 30px;
+        background: #e0e7ff;
+        color: var(--hv-indigo);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.7rem;
+        margin-bottom: 18px;
+    }
+
+    .hv-board-card {
+        overflow: hidden;
+    }
+
+    .hv-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        color: white;
+        background: radial-gradient(circle at 8% 18%, rgba(96,165,250,.35), transparent 30%), radial-gradient(circle at 96% 10%, rgba(16,185,129,.22), transparent 34%), linear-gradient(135deg, #0f172a 0%, #172554 52%, #111827 100%);
+    }
+
+        .hv-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: .42;
+            animation: hvGrid 24s linear infinite;
+        }
+
+    .hv-hero-inner {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hv-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 13px;
+        font-size: .72rem;
+        font-weight: 950;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        background: rgba(255,255,255,.13);
+        border: 1px solid rgba(255,255,255,.20);
+        color: #dbeafe;
+    }
+
+        .hv-status.risk {
+            background: rgba(239,68,68,.18);
+            border-color: rgba(248,113,113,.35);
+            color: #fee2e2;
+        }
+
+        .hv-status.closed {
+            background: rgba(16,185,129,.18);
+            border-color: rgba(52,211,153,.35);
+            color: #dcfce7;
+        }
+
+    .hv-title {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: 950;
+        letter-spacing: -.07em;
+        margin: 16px 0 8px;
+    }
+
+    .hv-subtitle {
+        color: rgba(255,255,255,.74);
+        font-weight: 750;
+        font-size: 1.02rem;
+    }
+
+    .hv-actions {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .hv-action {
+        border: 0;
+        border-radius: 20px;
+        min-height: 58px;
+        padding: 12px 16px;
+        text-decoration: none;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        font-weight: 950;
+        transition: .18s ease;
+    }
+
+        .hv-action:hover {
+            transform: translateY(-2px);
+        }
+
+        .hv-action.primary {
+            background: white;
+            color: #0f172a;
+        }
+
+        .hv-action.monitor {
+            background: rgba(219,234,254,.95);
+            color: #1d4ed8;
+        }
+
+        .hv-action.edit {
+            background: rgba(237,233,254,.95);
+            color: #5b21b6;
+        }
+
+        .hv-action.refresh {
+            background: rgba(241,245,249,.95);
+            color: #334155;
+        }
+
+    .hv-body {
+        padding: 26px;
+    }
+
+    .hv-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .hv-metric {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: 0 14px 30px rgba(15,23,42,.045);
+    }
+
+    .hv-metric-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        font-size: 1.15rem;
+        background: #eef2ff;
+        color: #3730a3;
+    }
+
+    .hv-metric-value {
+        color: var(--hv-dark);
+        font-weight: 950;
+        font-size: 1.45rem;
+        line-height: 1;
+    }
+
+    .hv-metric-label {
+        color: var(--hv-text);
+        font-size: .83rem;
+        font-weight: 900;
+        margin-top: 7px;
+    }
+
+    .hv-metric-help {
+        color: var(--hv-muted);
+        font-size: .75rem;
+        font-weight: 700;
+        margin-top: 4px;
+        line-height: 1.28;
+    }
+
+    .hv-section {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 26px;
+        padding: 22px;
+        box-shadow: 0 14px 30px rgba(15,23,42,.045);
+        margin-top: 18px;
+    }
+
+    .hv-section-title {
+        color: var(--hv-dark);
+        font-weight: 950;
+        letter-spacing: -.04em;
+        margin: 0;
+    }
+
+    .hv-section-note {
+        color: var(--hv-muted);
+        font-weight: 750;
+        font-size: .88rem;
+        margin-top: 4px;
+    }
+
+    .hv-flow {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        overflow-x: auto;
+        padding: 20px 4px 4px;
+    }
+
+    .hv-flow-node {
+        min-width: 120px;
+        text-align: center;
+    }
+
+    .hv-node-circle {
+        width: 68px;
+        height: 68px;
+        border-radius: 24px;
+        margin: 0 auto;
+        background: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        box-shadow: 0 12px 28px rgba(15,23,42,.06);
+    }
+
+    .hv-flow-node.active .hv-node-circle {
+        background: var(--hv-indigo);
+        color: white;
+        border-color: var(--hv-indigo);
+        animation: hvActive 2.8s ease-in-out infinite;
+    }
+
+    .hv-flow-node.done .hv-node-circle {
+        background: var(--hv-green);
+        color: white;
+        border-color: var(--hv-green);
+    }
+
+    .hv-flow-node.risk .hv-node-circle {
+        background: var(--hv-red);
+        color: white;
+        border-color: var(--hv-red);
+        animation: hvRisk 1.8s ease-in-out infinite;
+    }
+
+    @@keyframes hvActive {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+
+    @@keyframes hvRisk {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.07);
+        }
+    }
+
+    .hv-flow-label {
+        color: #334155;
+        font-size: .76rem;
+        font-weight: 950;
+        margin-top: 9px;
+        white-space: nowrap;
+        max-width: 118px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hv-connector {
+        min-width: 42px;
+        height: 3px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        margin-top: -24px;
+    }
+
+    .hv-message {
+        border-radius: 22px;
+        padding: 16px 18px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        color: #1e3a8a;
+        font-weight: 850;
+        line-height: 1.38;
+    }
+
+        .hv-message.risk {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .hv-message.closed {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+    .hv-loading {
+        padding: 38px;
+        text-align: center;
+        color: var(--hv-muted);
+        font-weight: 850;
+    }
+
+    @@media (max-width: 1180px) {
+        .hv-page {
+            grid-template-columns: 1fr;
+        }
+
+        .hv-sidebar {
+            height: auto;
+            max-height: 380px;
+            border-right: 0;
+            border-bottom: 1px solid rgba(219,227,238,.9);
+        }
+
+        .hv-main {
+            height: auto;
+            min-height: calc(100vh - 450px);
+        }
+
+        .hv-actions,
+        .hv-metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 720px) {
+        .hv-main {
+            padding: 14px;
+        }
+
+        .hv-hero,
+        .hv-body {
+            padding: 20px;
+        }
+
+        .hv-actions,
+        .hv-metrics {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="hv-page">
+    <aside class="hv-sidebar">
+        <div class="hv-sidebar-head">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="hv-mini-label">Hojas viajeras</div>
+                    <h4 class="hv-sidebar-title">Expedientes</h4>
+                </div>
+
+                <button class="hv-refresh" onclick="cargarMisOrdenes()" title="Actualizar lista">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="lista-ordenes" class="hv-list">
+            <div class="hv-loading">
+                <span class="spinner-border spinner-border-sm mb-3"></span>
+                <br />
+                Cargando expedientes...
+            </div>
+        </div>
+    </aside>
+
+    <main class="hv-main">
+        <div class="hv-bg-grid"></div>
+
+        <div class="hv-content">
+            <section id="estado-vacio" class="hv-empty">
+                <div class="hv-empty-card">
+                    <div class="hv-empty-icon">
+                        <i class="bi bi-map"></i>
+                    </div>
+
+                    <h3 class="fw-bolder text-dark mb-2">
+                        Selecciona una hoja viajera
+                    </h3>
+
+                    <p class="text-muted fw-semibold mb-0">
+                        Aquí verás el avance, el área que debe trabajar y los accesos para operar la orden.
+                    </p>
+                </div>
+            </section>
+
+            <section id="canvas-operacion" class="hv-board-card d-none">
+                <div class="hv-hero">
+                    <div class="hv-hero-inner">
+                        <div id="lblEstatusGlobal" class="hv-status">
+                            Cargando...
+                        </div>
+
+                        <h1 class="hv-title" id="lblFolio">OF-000</h1>
+
+                        <div class="hv-subtitle" id="lblClienteProyecto">
+                            Cliente · Proyecto
+                        </div>
+
+                        <div class="hv-actions">
+                            <a href="#" id="btnHojaViajera" class="hv-action primary">
+                                <i class="bi bi-diagram-3"></i>
+                                Ver hoja viva
+                            </a>
+
+                            <a href="#" id="btnIrDetalles" class="hv-action monitor">
+                                <i class="bi bi-activity"></i>
+                                Trabajar tareas
+                            </a>
+
+                            <a href="#" id="btnEditarFlujo" class="hv-action edit d-none">
+                                <i class="bi bi-sliders"></i>
+                                Ajustar tareas
+                            </a>
+
+                            <button type="button" class="hv-action refresh" onclick="cargarMisOrdenes()">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hv-body">
+                    <div class="hv-metrics">
+                        <div class="hv-metric">
+                            <div class="hv-metric-icon"><i class="bi bi-list-check"></i></div>
+                            <div class="hv-metric-value" id="mTotal">-</div>
+                            <div class="hv-metric-label">Pasos totales</div>
+                            <div class="hv-metric-help">Todo lo que debe pasar para cerrar la orden.</div>
+                        </div>
+
+                        <div class="hv-metric">
+                            <div class="hv-metric-icon"><i class="bi bi-play-circle"></i></div>
+                            <div class="hv-metric-value" id="mActivas">-</div>
+                            <div class="hv-metric-label">Listas para trabajar</div>
+                            <div class="hv-metric-help">Tareas que el área ya puede atender.</div>
+                        </div>
+
+                        <div class="hv-metric">
+                            <div class="hv-metric-icon"><i class="bi bi-lock"></i></div>
+                            <div class="hv-metric-value" id="mBloqueadas">-</div>
+                            <div class="hv-metric-label">Esperando paso anterior</div>
+                            <div class="hv-metric-help">Se abren cuando otra tarea termina.</div>
+                        </div>
+
+                        <div class="hv-metric">
+                            <div class="hv-metric-icon"><i class="bi bi-calendar2-week"></i></div>
+                            <div class="hv-metric-value" id="mLead">-</div>
+                            <div class="hv-metric-label">Tiempo prometido</div>
+                            <div class="hv-metric-help">Días estimados de inicio a cierre.</div>
+                        </div>
+                    </div>
+
+                    <div id="notaOperacion" class="hv-message">
+                        Selecciona una OF para ver su estado.
+                    </div>
+
+                    <div class="hv-section">
+                        <h5 class="hv-section-title">Recorrido por áreas</h5>
+                        <div class="hv-section-note">
+                            Verde significa terminado, azul significa trabajando, rojo requiere atención y gris está esperando.
+                        </div>
+
+                        <div id="render-timeline" class="hv-flow">
+                            <div class="hv-loading w-100">Cargando recorrido...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        let ordenActivaID = "";
+        let cacheOrdenes = [];
+        const FETCH_TIMEOUT_MS = 15000;
+
+        function obtenerSesionLocal() {
+            try {
+                const raw = localStorage.getItem('erp_session');
+
+                if (!raw) {
+                    return null;
+                }
+
+                return JSON.parse(raw);
+            } catch {
+                return null;
+            }
+        }
+
+        function esperarSesionLocal(intentos = 10) {
+            return new Promise(resolve => {
+                const revisar = () => {
+                    const sesion = obtenerSesionLocal();
+
+                    if (sesion) {
+                        resolve(sesion);
+                        return;
+                    }
+
+                    if (intentos <= 0) {
+                        resolve(null);
+                        return;
+                    }
+
+                    intentos--;
+                    setTimeout(revisar, 200);
+                };
+
+                revisar();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const sesion = await esperarSesionLocal();
+
+            if (!sesion) {
+                document.getElementById('lista-ordenes').innerHTML = `
+                    <div class="hv-loading text-danger">
+                        <i class="bi bi-person-x fs-2 d-block mb-2"></i>
+                        No hay sesión local. Inicia sesión nuevamente.
+                    </div>
+                `;
+                return;
+            }
+
+            await cargarMisOrdenes();
+        });
+
+        async function fetchJsonConTimeout(url, options = {}) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+            try {
+                const res = await fetch(url, {
+                    ...options,
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json',
+                        ...(options.headers || {})
+                    }
+                });
+
+                const data = await leerJsonSeguro(res);
+
+                if (!res.ok) {
+                    throw new Error(data.mensaje || data.error || data.detalle || `HTTP ${res.status}`);
+                }
+
+                return data;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    throw new Error('La consulta tardó demasiado. Revisa si el servidor sigue activo.');
+                }
+
+                throw error;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function cargarMisOrdenes() {
+            const lista = document.getElementById('lista-ordenes');
+
+            lista.innerHTML = `
+                <div class="hv-loading">
+                    <span class="spinner-border spinner-border-sm mb-3"></span>
+                    <br />
+                    Cargando expedientes...
+                </div>
+            `;
+
+            try {
+                const localUsr = obtenerSesionLocal();
+
+                if (!localUsr) {
+                    throw new Error('No hay sesión local. Inicia sesión nuevamente.');
+                }
+
+                const correo = localUsr.correo || localUsr.Correo || "";
+                const depto = localUsr.departamento || localUsr.Departamento || "";
+                const esAdmin = esUsuarioAdmin();
+
+                const url = `/OrdenesFabricacion/MisPendientes?correo=${encodeURIComponent(correo)}&depto=${encodeURIComponent(depto)}&esAdmin=${esAdmin}`;
+
+                const data = await fetchJsonConTimeout(url);
+
+                cacheOrdenes = Array.isArray(data) ? data : [];
+
+                if (!cacheOrdenes.length) {
+                    lista.innerHTML = `
+                        <div class="hv-loading">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            No hay hojas pendientes.
+                        </div>
+                    `;
+                    return;
+                }
+
+                lista.innerHTML = cacheOrdenes.map(o => renderOrdenCard(o)).join('');
+
+                if (!ordenActivaID) {
+                    await verDetalle(cacheOrdenes[0].id);
+                } else {
+                    const existe = cacheOrdenes.some(o => String(o.id) === String(ordenActivaID));
+
+                    if (existe) {
+                        await verDetalle(ordenActivaID);
+                    } else {
+                        await verDetalle(cacheOrdenes[0].id);
+                    }
+                }
+            } catch (error) {
+                lista.innerHTML = `
+                    <div class="hv-loading text-danger">
+                        <i class="bi bi-exclamation-triangle fs-2 d-block mb-2"></i>
+                        No se pudo cargar la lista.
+                        <div class="small mt-2">${escapeHtml(error.message)}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderOrdenCard(o) {
+            const cerrado = String(o.estadoGlobal || '').toUpperCase() === 'CERRADO';
+
+            return `
+                <div class="hv-order-card ${cerrado ? 'opacity-75' : ''}" onclick="verDetalle('${escapeAttr(o.id)}')" id="card-${escapeAttr(idSeguro(o.id))}">
+                    <div class="hv-order-top">
+                        <div class="hv-order-id">${escapeHtml(o.id)}</div>
+                        <div class="hv-dot ${cerrado ? 'closed' : ''}"></div>
+                    </div>
+
+                    <div class="hv-order-client text-truncate">
+                        ${escapeHtml(o.cliente || 'Sin cliente')}
+                    </div>
+
+                    <div class="hv-order-project text-truncate">
+                        ${escapeHtml(o.proyecto || 'Sin proyecto')}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function verDetalle(id) {
+            ordenActivaID = id;
+
+            document.querySelectorAll('.hv-order-card').forEach(c => c.classList.remove('active'));
+
+            const card = document.getElementById(`card-${idSeguro(id)}`);
+            if (card) {
+                card.classList.add('active');
+            }
+
+            document.getElementById('estado-vacio').classList.add('d-none');
+            document.getElementById('canvas-operacion').classList.remove('d-none');
+
+            document.getElementById('btnIrDetalles').href = `/OrdenesFabricacion/Details/${encodeURIComponent(id)}`;
+            document.getElementById('btnHojaViajera').href = `/HojaViajera/${encodeURIComponent(id)}`;
+            document.getElementById('btnEditarFlujo').href = `/OrdenesFabricacion/EditarTareas/${encodeURIComponent(id)}`;
+
+            try {
+                const res = await fetch(`/OrdenesFabricacion/${encodeURIComponent(id)}/Timeline`, {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await leerJsonSeguro(res);
+
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.mensaje || data.error || `HTTP ${res.status}`);
+                }
+
+                const orden = data.orden || {};
+                const timeline = data.timeline || {};
+                const tareas = Array.isArray(data.tareas) ? data.tareas : [];
+
+                document.getElementById('lblFolio').innerText = id;
+                document.getElementById('lblClienteProyecto').innerText =
+                    `${orden.cliente || 'Sin cliente'}${orden.proyecto ? ' · ' + orden.proyecto : ''}`;
+
+                const estado = orden.estadoGlobal || 'Abierto';
+                const tieneRiesgo = tareas.some(t => Number(t.retrasoContraPlanHoras || t.horasRetraso || 0) > 0);
+                const badge = document.getElementById('lblEstatusGlobal');
+
+                badge.innerHTML = estado === 'Cerrado'
+                    ? `<i class="bi bi-check-circle-fill"></i> Cerrada`
+                    : tieneRiesgo
+                        ? `<i class="bi bi-exclamation-triangle-fill"></i> Requiere atención`
+                        : `<i class="bi bi-lightning-charge-fill"></i> En movimiento`;
+
+                badge.className = `hv-status ${estado === 'Cerrado' ? 'closed' : tieneRiesgo ? 'risk' : ''}`;
+
+                document.getElementById('mTotal').innerText = numero(timeline.tareasTotales ?? tareas.length);
+                document.getElementById('mActivas').innerText = numero(timeline.tareasActivas ?? tareas.filter(esActiva).length);
+                document.getElementById('mBloqueadas').innerText = numero(timeline.tareasBloqueadas ?? tareas.filter(t => normalizar(t.estatusNormalizado || t.estatus) === 'bloqueada').length);
+                document.getElementById('mLead').innerText = `${numero(timeline.leadTimeProgramadoDias ?? 0)} d`;
+
+                const localUsr = obtenerSesionLocal() || {};
+                const puedeEditar = esUsuarioAdmin() ||
+                    localUsr.puedeAltaOF ||
+                    localUsr.PuedeAltaOF ||
+                    localUsr.puedeCrearOF ||
+                    localUsr.PuedeCrearOF ||
+                    localUsr.puedeConfigurarAlertas ||
+                    localUsr.PuedeConfigurarAlertas;
+
+                document.getElementById('btnEditarFlujo').classList.toggle('d-none', !(puedeEditar && estado !== 'Cerrado'));
+
+                document.getElementById('notaOperacion').className = `hv-message ${estado === 'Cerrado' ? 'closed' : tieneRiesgo ? 'risk' : ''}`;
+                document.getElementById('notaOperacion').innerHTML = generarNotaOperacion(tareas, estado);
+
+                renderMacroTimeline(tareas);
+            } catch (error) {
+                document.getElementById('render-timeline').innerHTML = `
+                    <div class="text-danger fw-bold">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        ${escapeHtml(error.message)}
+                    </div>
+                `;
+
+                document.getElementById('notaOperacion').className = 'hv-message risk';
+                document.getElementById('notaOperacion').innerHTML = `
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    No se pudo leer el estado de esta hoja viajera.
+                `;
+            }
+        }
+
+        function generarNotaOperacion(tareas, estado) {
+            if (estado === 'Cerrado') {
+                return `<i class="bi bi-check-circle-fill me-1"></i> Esta hoja ya está cerrada. Puedes consultar su historial, pero no requiere trabajo.`;
+            }
+
+            const activas = tareas.filter(esActiva);
+            const bloqueadas = tareas.filter(t => normalizar(t.estatusNormalizado || t.estatus) === 'bloqueada');
+            const atrasadas = tareas.filter(t => Number(t.retrasoContraPlanHoras || t.horasRetraso || 0) > 0);
+
+            if (atrasadas.length > 0) {
+                return `<i class="bi bi-exclamation-triangle-fill me-1"></i> Hay ${atrasadas.length} paso(s) con retraso. Conviene entrar a “Trabajar tareas” o ajustar responsables.`;
+            }
+
+            if (activas.length > 0) {
+                return `<i class="bi bi-play-circle-fill me-1"></i> Hay ${activas.length} paso(s) listo(s) para trabajar. El equipo ya puede avanzar.`;
+            }
+
+            if (bloqueadas.length > 0) {
+                return `<i class="bi bi-lock-fill me-1"></i> La hoja está esperando que termine un paso anterior para liberar lo siguiente.`;
+            }
+
+            return `<i class="bi bi-info-circle-fill me-1"></i> No se encontraron pasos activos. Revisa el flujo desde “Ajustar tareas”.`;
+        }
+
+        function renderMacroTimeline(tareas) {
+            const cont = document.getElementById('render-timeline');
+
+            if (!Array.isArray(tareas) || !tareas.length) {
+                cont.innerHTML = `
+                    <div class="text-muted fw-bold">
+                        Sin pasos registrados.
+                    </div>
+                `;
+                return;
+            }
+
+            const areasMap = {};
+
+            tareas.forEach(t => {
+                const area = t.departamento || 'SIN ASIGNAR';
+
+                if (!areasMap[area]) {
+                    areasMap[area] = {
+                        nombre: area,
+                        tareas: []
+                    };
+                }
+
+                areasMap[area].tareas.push(t);
+            });
+
+            const macroAreas = Object.values(areasMap);
+
+            let html = '';
+
+            macroAreas.forEach((area, i) => {
+                const total = area.tareas.length;
+                const completadas = area.tareas.filter(x => normalizar(x.estatusNormalizado || x.estatus) === 'completada').length;
+                const activas = area.tareas.some(x => esActiva(x));
+                const riesgo = area.tareas.some(x => Number(x.retrasoContraPlanHoras || x.horasRetraso || 0) > 0);
+
+                let nodeClass = '';
+                let icon = 'bi-hourglass-split';
+
+                if (riesgo) {
+                    nodeClass = 'risk';
+                    icon = 'bi-exclamation-triangle-fill';
+                } else if (total > 0 && completadas === total) {
+                    nodeClass = 'done';
+                    icon = 'bi-check2';
+                } else if (activas) {
+                    nodeClass = 'active';
+                    icon = 'bi-play-fill';
+                }
+
+                html += `
+                    <div class="hv-flow-node ${nodeClass}">
+                        <div class="hv-node-circle">
+                            <i class="bi ${icon}"></i>
+                        </div>
+                        <div class="hv-flow-label" title="${escapeAttr(area.nombre)}">
+                            ${escapeHtml(area.nombre)}
+                        </div>
+                    </div>
+                    ${i < macroAreas.length - 1 ? '<div class="hv-connector"></div>' : ''}
+                `;
+            });
+
+            cont.innerHTML = html;
+        }
+
+        async function leerJsonSeguro(res) {
+            const text = await res.text();
+
+            if (!text) {
+                return {};
+            }
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                return {
+                    mensaje: text.substring(0, 500)
+                };
+            }
+        }
+
+        function esUsuarioAdmin() {
+            const localUsr = obtenerSesionLocal();
+
+            if (!localUsr) {
+                return false;
+            }
+
+            const rol = localUsr.rol || localUsr.Rol || "";
+            const puedeAdministrar =
+                localUsr.esSuperAdmin ||
+                localUsr.EsSuperAdmin ||
+                localUsr.puedeAdministrarSistema ||
+                localUsr.PuedeAdministrarSistema ||
+                localUsr.puedeConfigurarAlertas ||
+                localUsr.PuedeConfigurarAlertas;
+
+            return puedeAdministrar === true ||
+                   String(puedeAdministrar).toLowerCase() === 'true' ||
+                   normalizar(rol) === 'superadmin' ||
+                   normalizar(rol) === 'administrador';
+        }
+
+        function esActiva(t) {
+            const e = normalizar(t.estatusNormalizado || t.estatus);
+            return e === 'pendiente' || e === 'enproceso' || e === 'liberada' || e === 'asignada';
+        }
+
+        function idSeguro(value) {
+            return String(value || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        function numero(value) {
+            const n = Number(value || 0);
+
+            if (Number.isInteger(n)) {
+                return n.toLocaleString('es-MX');
+            }
+
+            return n.toLocaleString('es-MX', {
+                maximumFractionDigits: 2
+            });
+        }
+
+        function normalizar(value) {
+            return String(value || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function escapeAttr(value) {
+            return escapeHtml(value);
+        }
+    </script>
+}

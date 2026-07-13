@@ -1,0 +1,52 @@
+﻿@model NS_ERP.Models.Departamento
+
+@{
+    ViewData["Title"] = "Eliminar Departamento";
+    ViewData["ActiveMenu"] = "Departamentos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="mb-4">
+    <h3 class="fw-bold text-danger m-0">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>Zona de Peligro
+    </h3>
+    <a asp-action="Index" class="btn btn-sm btn-link text-decoration-none text-muted p-0 mt-2 d-inline-flex align-items-center">
+        <i class="bi bi-arrow-left me-2"></i>Cancelar y regresar
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+        <div class="card-erp border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="card-header bg-danger text-white border-bottom-0 px-4 py-3">
+                <h6 class="fw-bold m-0"><i class="bi bi-shield-x me-2"></i>Confirmación Requerida</h6>
+            </div>
+
+            <div class="card-body bg-white p-4">
+                <h5 class="fw-bold text-dark mb-3">¿Estás seguro que deseas eliminar este departamento?</h5>
+
+                <div class="bg-light border rounded-3 p-3 mb-4 text-center">
+                    <span class="text-muted small d-block mb-1 text-uppercase fw-bold">Área a eliminar:</span>
+                    <span class="fw-bold text-danger fs-4">@Model.Nombre</span>
+                </div>
+
+                <div class="alert alert-danger border-danger mb-0 small rounded-3 d-flex align-items-start">
+                    <i class="bi bi-shield-lock-fill fs-5 me-2 mt-n1"></i>
+                    <div>
+                        <strong>Acción irreversible.</strong> Se recomienda verificar que no existan usuarios, procesos o reglas de negocio atadas a esta área antes de proceder.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light border-top-0 p-4">
+                <form asp-action="Delete" method="post" class="d-flex justify-content-between align-items-center">
+                    <input type="hidden" asp-for="Id" />
+                    <a asp-action="Index" class="btn btn-outline-secondary fw-bold px-4 rounded-3">Cancelar</a>
+                    <button type="submit" class="btn btn-danger fw-bold px-4 shadow-sm rounded-3">
+                        <i class="bi bi-trash-fill me-2"></i>Confirmar Eliminación
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
